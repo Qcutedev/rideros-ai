@@ -3,7 +3,7 @@ from datetime import date, datetime
 from decimal import Decimal
 from typing import Annotated, ClassVar, Literal
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 from app.core.schemas import PatchModel, StrictModel
 from app.modules.profit.models import NOTES_MAX_LENGTH, SOURCE_LABEL_MAX_LENGTH
@@ -19,6 +19,9 @@ RecordDate = Annotated[date, Field(ge=date(2000, 1, 1), le=date(2100, 12, 31))]
 Notes = Annotated[str, StringConstraints(strip_whitespace=True, max_length=NOTES_MAX_LENGTH)]
 SourceLabel = Annotated[str, StringConstraints(strip_whitespace=True, max_length=SOURCE_LABEL_MAX_LENGTH)]
 ExpenseCategory = Literal["fuel", "maintenance", "depreciation", "other"]
+# Fuel records only: litres filled (kWh for an EV) and the odometer reading at the fill.
+FuelQuantity = Annotated[Decimal, Field(gt=0, max_digits=7, decimal_places=2)]
+OdometerKm = Annotated[Decimal, Field(ge=0, max_digits=9, decimal_places=1)]
 # Optional on create: the app picks the id so it can resend a create whose response it never got
 # (offline queue). The same id again from the same user returns the stored record with 200.
 ClientId = Annotated[
@@ -119,6 +122,15 @@ class ExpenseCreate(StrictModel):
     amount: Money
     work_session_id: uuid.UUID | None = None
     description: Notes | None = None
+    quantity: FuelQuantity | None = Field(default=None, description="Fuel only: litres, or kWh for an EV")
+    odometer_km: OdometerKm | None = Field(
+        default=None, description="Fuel only. Must not be below an earlier day's reading or above a later one"
+    )
+
+    @model_validator(mode="after")
+    def _fuel_fields_only_for_fuel(self) -> ExpenseCreate:
+        check_fuel_fields(self.category, self.quantity, self.odometer_km)
+        return self
 
 
 class ExpenseUpdate(PatchModel):
@@ -129,6 +141,8 @@ class ExpenseUpdate(PatchModel):
     amount: Money | None = None
     work_session_id: uuid.UUID | None = None
     description: Notes | None = None
+    quantity: FuelQuantity | None = None
+    odometer_km: OdometerKm | None = None
 
 
 class ExpenseOut(BaseModel):
@@ -140,9 +154,17 @@ class ExpenseOut(BaseModel):
     amount: Decimal
     work_session_id: uuid.UUID | None
     description: str | None
+    quantity: Decimal | None
+    odometer_km: Decimal | None
     is_demo: bool
     created_at: datetime
     updated_at: datetime
+
+
+def check_fuel_fields(category: str, quantity: object, odometer_km: object) -> None:
+    """Quantity and odometer belong to fuel records only (the DB has the same CHECK)."""
+    if category != "fuel" and (quantity is not None or odometer_km is not None):
+        raise ValueError("quantity and odometer_km are only allowed when category is 'fuel'")
 
 
 # ---- summaries / trends ----

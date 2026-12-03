@@ -147,6 +147,14 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => $checkedCreate(
       ),
       workSessionId: $checkedConvert('work_session_id', (v) => v as String?),
       description: $checkedConvert('description', (v) => v as String?),
+      quantity: $checkedConvert(
+        'quantity',
+        (v) => const NullableDecimalConverter().fromJson(v),
+      ),
+      odometerKm: $checkedConvert(
+        'odometer_km',
+        (v) => const NullableDecimalConverter().fromJson(v),
+      ),
       isDemo: $checkedConvert('is_demo', (v) => v as bool? ?? false),
       createdAt: $checkedConvert(
         'created_at',
@@ -162,6 +170,7 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => $checkedCreate(
   fieldKeyMap: const {
     'occurredOn': 'occurred_on',
     'workSessionId': 'work_session_id',
+    'odometerKm': 'odometer_km',
     'isDemo': 'is_demo',
     'createdAt': 'created_at',
     'updatedAt': 'updated_at',
@@ -175,6 +184,8 @@ Map<String, dynamic> _$ExpenseToJson(_Expense instance) => <String, dynamic>{
   'amount': const DecimalConverter().toJson(instance.amount),
   'work_session_id': instance.workSessionId,
   'description': instance.description,
+  'quantity': const NullableDecimalConverter().toJson(instance.quantity),
+  'odometer_km': const NullableDecimalConverter().toJson(instance.odometerKm),
   'is_demo': instance.isDemo,
   'created_at': instance.createdAt.toIso8601String(),
   'updated_at': instance.updatedAt.toIso8601String(),
@@ -188,32 +199,51 @@ const _$ExpenseCategoryEnumMap = {
 };
 
 _ExpenseInput _$ExpenseInputFromJson(Map<String, dynamic> json) =>
-    $checkedCreate('_ExpenseInput', json, ($checkedConvert) {
-      final val = _ExpenseInput(
-        occurredOn: $checkedConvert(
-          'occurred_on',
-          (v) => const DateOnlyConverter().fromJson(v as String),
-        ),
-        category: $checkedConvert(
-          'category',
-          (v) => $enumDecode(_$ExpenseCategoryEnumMap, v),
-        ),
-        amount: $checkedConvert(
-          'amount',
-          (v) => const DecimalConverter().fromJson(v as Object),
-        ),
-        description: $checkedConvert('description', (v) => v as String?),
-      );
-      return val;
-    }, fieldKeyMap: const {'occurredOn': 'occurred_on'});
+    $checkedCreate(
+      '_ExpenseInput',
+      json,
+      ($checkedConvert) {
+        final val = _ExpenseInput(
+          occurredOn: $checkedConvert(
+            'occurred_on',
+            (v) => const DateOnlyConverter().fromJson(v as String),
+          ),
+          category: $checkedConvert(
+            'category',
+            (v) => $enumDecode(_$ExpenseCategoryEnumMap, v),
+          ),
+          amount: $checkedConvert(
+            'amount',
+            (v) => const DecimalConverter().fromJson(v as Object),
+          ),
+          description: $checkedConvert('description', (v) => v as String?),
+          quantity: $checkedConvert(
+            'quantity',
+            (v) => const NullableDecimalConverter().fromJson(v),
+          ),
+          odometerKm: $checkedConvert(
+            'odometer_km',
+            (v) => const NullableDecimalConverter().fromJson(v),
+          ),
+        );
+        return val;
+      },
+      fieldKeyMap: const {
+        'occurredOn': 'occurred_on',
+        'odometerKm': 'odometer_km',
+      },
+    );
 
-Map<String, dynamic> _$ExpenseInputToJson(_ExpenseInput instance) =>
-    <String, dynamic>{
-      'occurred_on': const DateOnlyConverter().toJson(instance.occurredOn),
-      'category': _$ExpenseCategoryEnumMap[instance.category]!,
-      'amount': const DecimalConverter().toJson(instance.amount),
-      'description': instance.description,
-    };
+Map<String, dynamic> _$ExpenseInputToJson(
+  _ExpenseInput instance,
+) => <String, dynamic>{
+  'occurred_on': const DateOnlyConverter().toJson(instance.occurredOn),
+  'category': _$ExpenseCategoryEnumMap[instance.category]!,
+  'amount': const DecimalConverter().toJson(instance.amount),
+  'description': instance.description,
+  'quantity': const NullableDecimalConverter().toJson(instance.quantity),
+  'odometer_km': const NullableDecimalConverter().toJson(instance.odometerKm),
+};
 
 _WorkSession _$WorkSessionFromJson(Map<String, dynamic> json) => $checkedCreate(
   '_WorkSession',

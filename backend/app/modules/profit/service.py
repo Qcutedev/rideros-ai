@@ -3,7 +3,9 @@
 import uuid
 from dataclasses import asdict
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 
+from fastapi import status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
@@ -40,6 +42,7 @@ from app.modules.profit.schemas import (
     WorkSessionCreate,
     WorkSessionOut,
     WorkSessionUpdate,
+    check_fuel_fields,
 )
 from app.modules.users.service import Locale, get_locale
 
@@ -60,6 +63,16 @@ class InvalidDateRangeError(AppError):
 class InvalidWorkSessionError(AppError):
     code = "invalid_work_session"
     message = "Work session not found"
+
+
+class FuelFieldsError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "validation_error"
+
+
+class OdometerOutOfOrderError(AppError):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    code = "odometer_out_of_order"
 
 
 def _overlap_error() -> ConflictError:
@@ -242,12 +255,33 @@ def _next_record_cursor(rows: list, limit: int) -> tuple[list, str | None]:
     return rows, encode_cursor([last.occurred_on.isoformat(), last.created_at.isoformat(), str(last.id)])
 
 
+async def _check_odometer_order(
+    session: AsyncSession, user_id: uuid.UUID, on: date, odometer_km: Decimal, exclude_id: uuid.UUID | None
+) -> None:
+    """Readings must not go down from one day to a later one (a typo would wreck /vehicle/summary)."""
+    low, high = await repo.odometer_bounds(session, user_id, on, exclude_id)
+    if (low is not None and odometer_km < low) or (high is not None and odometer_km > high):
+        raise OdometerOutOfOrderError(
+            "The odometer reading is below an earlier day's reading or above a later day's reading",
+            details=[
+                {
+                    "loc": ["body", "odometer_km"],
+                    "msg": "out of order with other fuel records",
+                    "min": None if low is None else str(low),
+                    "max": None if high is None else str(high),
+                }
+            ],
+        )
+
+
 async def _create_record[T: (IncomeRecord, ExpenseRecord)](
     session: AsyncSession, model: type[T], user_id: uuid.UUID, body: IncomeCreate | ExpenseCreate
 ) -> Stored[T]:
     if (earlier := await _resent(session, model, user_id, body.id)) is not None:
         return earlier, False
     await _check_work_session_link(session, user_id, body.work_session_id)
+    if isinstance(body, ExpenseCreate) and body.odometer_km is not None:
+        await _check_odometer_order(session, user_id, body.occurred_on, body.odometer_km, exclude_id=None)
     try:
         row = await repo.add(session, model(user_id=user_id, **_new_row_fields(body)))
         await session.commit()
@@ -345,6 +379,26 @@ async def update_expense(
     changes = body.changes()
     if "work_session_id" in changes:
         await _check_work_session_link(session, user_id, changes["work_session_id"])
+    # Validate the merged record: e.g. a fuel record moved to another category must drop its readings.
+    odometer_km = changes.get("odometer_km", row.odometer_km)
+    try:
+        check_fuel_fields(
+            changes.get("category", row.category),  # type: ignore[arg-type]
+            changes.get("quantity", row.quantity),
+            odometer_km,
+        )
+    except ValueError as exc:
+        raise FuelFieldsError(
+            str(exc), details=[{"loc": ["body", "category"], "msg": str(exc), "type": "value_error"}]
+        ) from exc
+    if odometer_km is not None and ("odometer_km" in changes or "occurred_on" in changes):
+        await _check_odometer_order(
+            session,
+            user_id,
+            changes.get("occurred_on", row.occurred_on),  # type: ignore[arg-type]
+            odometer_km,  # type: ignore[arg-type]
+            exclude_id=row.id,
+        )
     for field, value in changes.items():
         setattr(row, field, value)
     await session.commit()

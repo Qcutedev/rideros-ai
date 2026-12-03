@@ -65,6 +65,7 @@ AUTHENTICATED = {
     ("PATCH", "/shift-scenarios/{scenario_id}"),
     ("DELETE", "/shift-scenarios/{scenario_id}"),
     ("POST", "/shift-scenarios/{scenario_id}/estimate"),
+    ("GET", "/vehicle/summary"),
 }
 
 

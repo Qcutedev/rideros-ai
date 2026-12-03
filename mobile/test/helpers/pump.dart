@@ -15,6 +15,7 @@ import 'package:rideros_ai/features/profit/data/pending_record_store.dart';
 import 'package:rideros_ai/features/profit/data/profit_repositories_impl.dart';
 import 'package:rideros_ai/features/profit/data/shift_timer_store.dart';
 import 'package:rideros_ai/features/shifts/data/shift_repository_impl.dart';
+import 'package:rideros_ai/features/vehicle/data/vehicle_repository_impl.dart';
 import 'package:rideros_ai/l10n/app_localizations.dart';
 import 'package:rideros_ai/l10n/app_localizations_th.dart';
 
@@ -44,6 +45,7 @@ List<Override> fakeRepositories(
     pendingRecordStoreProvider.overrideWithValue(p.pendingStore),
     pendingRecordSenderProvider.overrideWithValue(p.sender),
     widgetStorageProvider.overrideWithValue(p.widget),
+    vehicleRepositoryProvider.overrideWithValue(p.vehicle),
     clockProvider.overrideWithValue(testNow),
   ];
 }
@@ -72,6 +74,7 @@ const allRoutePatterns = [
   Routes.profile,
   Routes.profileDisplayName,
   Routes.riderProfile,
+  Routes.vehicle,
   Routes.deleteAccount,
   Routes.about,
 ];

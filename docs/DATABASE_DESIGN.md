@@ -112,6 +112,8 @@ erDiagram
         text category "fuel|maintenance|depreciation|other"
         numeric amount
         text description
+        numeric quantity "fuel only, nullable"
+        numeric odometer_km "fuel only, nullable"
         boolean is_demo
     }
     shift_scenarios {
@@ -276,6 +278,10 @@ Index: `(user_id, occurred_on DESC)`, `(work_session_id)`
 | amount | numeric(12,2) | NOT NULL, ≥ 0 |
 | occurred_on | date | NOT NULL |
 | description | text | ≤ 500 |
+| quantity | numeric(7,2) | NULL, > 0 · ลิตร (kWh สำหรับรถไฟฟ้า) · เฉพาะ `fuel` (Migration 0008) |
+| odometer_km | numeric(9,1) | NULL, ≥ 0 · เลขไมล์ตอนเติม · เฉพาะ `fuel` (Migration 0008) |
+
+CHECK `fuel_fields_only_for_fuel`: `category = 'fuel' OR (quantity IS NULL AND odometer_km IS NULL)` · ลำดับเลขไมล์ตามวันที่ (ไม่น้อยกว่าวันก่อนหน้า ไม่มากกว่าวันถัดไป) ตรวจใน Service (422 `odometer_out_of_order`) ไม่ใช่ Constraint · `/vehicle/summary` วัดค่าน้ำมันต่อกม. จากสองคอลัมน์นี้ (`app/modules/vehicle/calculator.py`)
 
 Index: `(user_id, occurred_on DESC)`, `(user_id, category)`
 

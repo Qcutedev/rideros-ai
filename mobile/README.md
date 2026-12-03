@@ -89,6 +89,7 @@ lib/
     profile/                rider profile model + repository
     dashboard/              home: today + this week (server figures), shortcuts
     profit/                 TrueProfit: summary/trends, records (income, expenses, work sessions) + forms
+    vehicle/                "รถของฉัน": running cost per km from fuel records (/vehicle/summary)
   l10n/                     app_th.arb (Thai UI strings) + generated localizations
 test/
   helpers/                  fakes, fake HTTP adapter, pump helpers
@@ -105,6 +106,17 @@ test/
   An end at or before the start is the next day; equal times are rejected.
 - Income may link to a work session that started on the same date; a linked record sends `working_hours: null`
   (the backend counts the session's hours instead).
+
+## Vehicle cost ("รถของฉัน")
+
+- The expense form on fuel adds two optional fields: quantity (litres, or kWh for an EV) and the odometer, with
+  the latest reading as a hint (one `GET /vehicle/summary`, only on fuel). A bicycle has no such fields. Hidden
+  fields are sent as `null`, so a record moved off fuel drops its readings. A reading out of date order is
+  shown as `odometer_out_of_order`.
+- Profile → "รถของฉัน" (`/profile/vehicle`) shows the server's cost per km and "งานที่ได้ต่ำกว่า ฿X/กม. ไม่พอค่ารถ",
+  the fuel and depreciation parts with their source, and the measured km per litre (estimate badge) or how many
+  fills / km are still missing. "ใช้ค่านี้ในโปรไฟล์" writes the measured km per litre to the profile only when the
+  rider taps it (not for an EV: the profile field is per litre). Profit figures do not change.
 
 ## Offline queue (new records only)
 

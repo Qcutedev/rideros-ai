@@ -67,6 +67,21 @@ async def has_overlapping_session(
     return (await session.execute(stmt.limit(1))).scalar_one_or_none() is not None
 
 
+async def odometer_bounds(
+    session: AsyncSession, user_id: uuid.UUID, on: date, exclude_id: uuid.UUID | None = None
+) -> tuple[Decimal | None, Decimal | None]:
+    """(highest reading on an earlier day, lowest reading on a later day) of the user's fuel records.
+    Readings on the same day are not compared: the order of fills within a day is unknown."""
+    stmt = select(
+        func.max(ExpenseRecord.odometer_km).filter(ExpenseRecord.occurred_on < on),
+        func.min(ExpenseRecord.odometer_km).filter(ExpenseRecord.occurred_on > on),
+    ).where(ExpenseRecord.user_id == user_id, ExpenseRecord.odometer_km.is_not(None))
+    if exclude_id is not None:
+        stmt = stmt.where(ExpenseRecord.id != exclude_id)
+    low, high = (await session.execute(stmt)).one()
+    return low, high
+
+
 # ---- lists (cursor pagination, newest first) ----
 
 

@@ -949,6 +949,24 @@ class AppLocalizationsTh extends AppLocalizations {
   String get expenseDescriptionLabel => 'รายละเอียด';
 
   @override
+  String get expenseQuantityLiter => 'ปริมาณที่เติม (ลิตร)';
+
+  @override
+  String get expenseQuantityKwh => 'ปริมาณที่ชาร์จ (kWh)';
+
+  @override
+  String get expenseOdometerLabel => 'เลขไมล์ (กม.)';
+
+  @override
+  String get expenseOdometerHelper =>
+      'ไม่บังคับ · ใส่ทุกครั้งที่เติม เพื่อวัดค่ารถจริงต่อกม.';
+
+  @override
+  String expenseOdometerLatest(String km, String date) {
+    return 'ไม่บังคับ · ล่าสุด $km กม. ($date)';
+  }
+
+  @override
   String get sessionTitle => 'ช่วงทำงาน';
 
   @override
@@ -1018,6 +1036,129 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String get profileVehicleNotConfigured =>
       'ยังไม่ได้กรอกข้อมูล แตะเพื่อตั้งค่า';
+
+  @override
+  String get profileMyVehicle => 'รถของฉัน';
+
+  @override
+  String get profileMyVehicleSubtitle => 'ค่ารถจริงต่อกม. จากการเติมน้ำมัน';
+
+  @override
+  String get vehicleTitle => 'รถของฉัน';
+
+  @override
+  String get vehicleCostTitle => 'ค่ารถต่อกม.';
+
+  @override
+  String vehicleCostValue(String price) {
+    return '$price/กม.';
+  }
+
+  @override
+  String vehicleCostLine(String price) {
+    return 'งานที่ได้ต่ำกว่า $price/กม. ไม่พอค่ารถ';
+  }
+
+  @override
+  String get vehicleCostNote =>
+      'คิดจากค่าน้ำมันและค่าเสื่อม ไม่รวมค่างวดหรือประกัน เพราะรับงานเพิ่มไม่ทำให้ค่าเหล่านั้นเปลี่ยน';
+
+  @override
+  String get vehicleCostNoDepreciation =>
+      'ยังไม่รวมค่าเสื่อม ตั้งค่าได้ในโปรไฟล์';
+
+  @override
+  String get vehicleCostUnknownTitle => 'ยังคำนวณค่ารถไม่ได้';
+
+  @override
+  String get vehicleCostUnknownFuel =>
+      'บันทึกการเติมพร้อมเลขไมล์ หรือใส่อัตราสิ้นเปลืองและราคาน้ำมันในโปรไฟล์';
+
+  @override
+  String get vehicleCostUnknownBicycle => 'ใส่ค่าเสื่อมต่อกม. ในโปรไฟล์';
+
+  @override
+  String get vehicleOpenProfile => 'ตั้งค่าในโปรไฟล์';
+
+  @override
+  String get vehicleBreakdownSection => 'แยกตามส่วน';
+
+  @override
+  String get vehicleFuelCostLiter => 'ค่าน้ำมันต่อกม.';
+
+  @override
+  String get vehicleFuelCostKwh => 'ค่าชาร์จไฟต่อกม.';
+
+  @override
+  String get vehicleDepreciation => 'ค่าเสื่อมต่อกม.';
+
+  @override
+  String get vehicleNotSet => 'ยังไม่ได้ตั้ง';
+
+  @override
+  String get vehicleSourceMeasured => 'วัดจริง';
+
+  @override
+  String get vehicleSourceProfile => 'จากโปรไฟล์';
+
+  @override
+  String vehicleMeasuredSection(int days) {
+    return 'วัดจากการเติม ($days วันล่าสุด)';
+  }
+
+  @override
+  String vehicleEconomyLiter(String km) {
+    return '$km กม./ลิตร';
+  }
+
+  @override
+  String vehicleEconomyKwh(String km) {
+    return '$km กม./kWh';
+  }
+
+  @override
+  String vehicleMeasuredFrom(int fills, String km) {
+    return 'จากการเติม $fills ครั้ง ระยะ $km กม.';
+  }
+
+  @override
+  String get vehicleMissingQuantity =>
+      'ใส่ปริมาณทุกครั้งที่เติม เพื่อดูอัตราสิ้นเปลือง';
+
+  @override
+  String get vehicleUseInProfile => 'ใช้ค่านี้ในโปรไฟล์';
+
+  @override
+  String get vehicleProfileUpdated => 'อัปเดตอัตราสิ้นเปลืองในโปรไฟล์แล้ว';
+
+  @override
+  String get vehicleMatchesProfile => 'ตรงกับค่าในโปรไฟล์แล้ว';
+
+  @override
+  String vehicleNeedFills(int count) {
+    return 'บันทึกการเติมพร้อมเลขไมล์อีก $count ครั้ง เพื่อวัดค่ารถจริง';
+  }
+
+  @override
+  String vehicleNeedDistance(String km) {
+    return 'วิ่งอีกราว $km กม. แล้วบันทึกการเติมพร้อมเลขไมล์ เพื่อวัดค่ารถจริง';
+  }
+
+  @override
+  String vehicleLatestOdometer(String km, String date) {
+    return 'เลขไมล์ล่าสุด $km กม. · $date';
+  }
+
+  @override
+  String get vehicleHowTo =>
+      'ตอนเติม บันทึกค่าใช้จ่ายหมวดน้ำมัน/ชาร์จไฟ พร้อมปริมาณและเลขไมล์ ไม่ต้องเติมเต็มถัง';
+
+  @override
+  String get vehicleAddFill => 'บันทึกการเติม';
+
+  @override
+  String get vehicleBicycleNote =>
+      'จักรยานไม่มีค่าน้ำมัน ค่ารถคือค่าเสื่อมอย่างเดียว';
 
   @override
   String profileFuelEconomyValue(String km) {
@@ -1140,6 +1281,10 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get failureDuplicateId => 'รหัสรายการซ้ำกับรายการอื่น';
+
+  @override
+  String get failureOdometerOutOfOrder =>
+      'เลขไมล์ไม่เรียงตามวันที่ ต้องไม่น้อยกว่าการเติมวันก่อนหน้า และไม่มากกว่าการเติมวันถัดไป';
 
   @override
   String get badgeEstimate => 'ค่าประมาณ';

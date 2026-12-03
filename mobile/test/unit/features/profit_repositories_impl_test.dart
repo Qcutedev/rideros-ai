@@ -11,6 +11,8 @@ import 'package:rideros_ai/features/profit/domain/profit_heatmap.dart';
 import 'package:rideros_ai/features/profit/domain/profit_records.dart';
 import 'package:rideros_ai/features/profit/domain/profit_summary.dart';
 import 'package:rideros_ai/features/profit/domain/work_patterns.dart';
+import 'package:rideros_ai/features/vehicle/data/vehicle_repository_impl.dart';
+import 'package:rideros_ai/features/vehicle/domain/vehicle_summary.dart';
 
 import '../../helpers/fake_http_adapter.dart';
 
@@ -374,5 +376,97 @@ void main() {
       container.read(profitRepositoryProvider).summary(ProfitPeriod.day),
       throwsA(isA<NetworkFailure>()),
     );
+  });
+
+  group('vehicle summary', () {
+    Map<String, Object?> vehicleJson({
+      String status = 'ok',
+      String? unit = 'liter',
+      String? source = 'measured',
+    }) => {
+      'vehicle_type': unit == null ? 'bicycle' : 'motorcycle',
+      'fuel_unit': unit,
+      'latest_odometer_km': '10300.0',
+      'latest_odometer_on': '2026-11-08',
+      'window_days': 90,
+      'start_date': '2026-08-13',
+      'end_date': '2026-11-10',
+      'min_fills': 4,
+      'min_distance_km': 200,
+      'fill_count': 4,
+      'distance_km': '300.0',
+      'measured_status': status,
+      'km_per_unit': '33.33',
+      'fuel_cost_per_km': '1.20',
+      'fuel_cost_source': source,
+      'depreciation_per_km': null,
+      'cost_per_km': '1.20',
+      'currency': 'THB',
+    };
+
+    test('GET /vehicle/summary parses money, dates and codes', () async {
+      adapter.handler = (o) => json(200, vehicleJson());
+      final s = await container.read(vehicleRepositoryProvider).summary();
+      expect(adapter.requests.single.path, '/vehicle/summary');
+      expect(s.fuelUnit, FuelUnit.liter);
+      expect(s.measuredStatus, MeasuredStatus.ok);
+      expect(s.fuelCostSource, FuelCostSource.measured);
+      expect(
+        (s.latestOdometerKm, s.latestOdometerOn),
+        (Decimal.parse('10300.0'), DateTime.utc(2026, 11, 8)),
+      );
+      expect(
+        (s.kmPerUnit, s.costPerKm),
+        (Decimal.parse('33.33'), Decimal.parse('1.20')),
+      );
+      expect(s.depreciationPerKm, isNull);
+      expect((s.fillsMissing, s.distanceMissing), (0, Decimal.zero));
+    });
+
+    for (final (status, expected) in [
+      ('not_enough_fills', MeasuredStatus.notEnoughFills),
+      ('not_enough_distance', MeasuredStatus.notEnoughDistance),
+      ('not_applicable', MeasuredStatus.notApplicable),
+    ]) {
+      test('status $status', () {
+        final s = VehicleSummary.fromJson(vehicleJson(status: status));
+        expect(s.measuredStatus, expected);
+      });
+    }
+
+    test('kWh, profile source, bicycle and what is still missing', () {
+      expect(
+        VehicleSummary.fromJson(vehicleJson(unit: 'kwh')).fuelUnit,
+        FuelUnit.kwh,
+      );
+      expect(
+        VehicleSummary.fromJson(vehicleJson(source: 'rider_profile'))
+            .fuelCostSource,
+        FuelCostSource.riderProfile,
+      );
+      final bike = VehicleSummary.fromJson({
+        ...vehicleJson(unit: null, source: null),
+        'latest_odometer_km': null,
+        'latest_odometer_on': null,
+        'fill_count': 1,
+        'distance_km': '0',
+      });
+      expect((bike.fuelUnit, bike.fuelCostSource), (null, null));
+      expect(bike.latestOdometerOn, isNull);
+      expect(
+        (bike.fillsMissing, bike.distanceMissing),
+        (3, Decimal.fromInt(200)),
+      );
+    });
+
+    test('an unknown code is a parse error, not a silent default', () {
+      for (final bad in [
+        vehicleJson(status: 'maybe'),
+        vehicleJson(unit: 'gallon'),
+        vehicleJson(source: 'guess'),
+      ]) {
+        expect(() => VehicleSummary.fromJson(bad), throwsFormatException);
+      }
+    });
   });
 }

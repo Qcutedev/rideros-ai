@@ -87,7 +87,7 @@ Errors always use `{"error": {"code", "message", "details"}}`. Every response ca
 |---|---|
 | `GET/POST /work-sessions`, `GET/PATCH/DELETE /work-sessions/{id}` | Aware datetimes, stored in UTC. 400 `invalid_time_range` / `work_session_too_long` (> 24 h), 409 `work_session_overlap` |
 | `GET/POST /income`, `GET/PATCH/DELETE /income/{id}` | Optional `work_session_id` (own sessions only, else 400 `invalid_work_session`) |
-| `GET/POST /expenses`, `GET/PATCH/DELETE /expenses/{id}` | `category`: fuel, maintenance, depreciation, other |
+| `GET/POST /expenses`, `GET/PATCH/DELETE /expenses/{id}` | `category`: fuel, maintenance, depreciation, other. Fuel only: optional `quantity` (litres, kWh for an EV) and `odometer_km`; on another category they are 422. A reading below an earlier day's or above a later day's fuel reading is 422 `odometer_out_of_order` (same day is not compared; `details` carry `min`/`max`) |
 | Client ids on the three `POST`s above | Optional `id` (UUID) picked by the app, so its offline queue can resend a create whose response never arrived. The same `id` again from the same user returns the stored record unchanged with **200** (the body is not compared); another user's `id` is 409 `duplicate_id`. Without `id` the database generates one |
 | `GET /profit/summary?period=day\|week\|month&date=` | One period containing `date` (default: today in the rider's zone) |
 | `GET /profit/trends?granularity=day\|week\|month&from=&to=` | One point per bucket, empty ones included; at most 366 points (400 `range_too_large`). Each point has `net_profit_moving_average` (trailing mean: 7 days / 4 weeks / 3 months) and `net_profit_trend` (least-squares line, only when the slope is significant at p < 0.05); `analysis` holds `status` (`insufficient_data` below 4 buckets with records), `direction` (`up`/`down`/`flat`), `slope_per_bucket`, `p_value` |
@@ -102,6 +102,12 @@ Errors always use `{"error": {"code", "message", "details"}}`. Every response ca
   rider's time zone (profile, default `Asia/Bangkok`); a session counts on the local date it started, also
   past midnight; `working_hours` of an income record counts only while it has no work session; with zero
   hours the per-hour values are `null` and `reason` is `"no_working_hours"`.
+
+## Vehicle
+
+| Endpoint | Notes |
+|---|---|
+| `GET /vehicle/summary` | Running cost of one more km: fuel + depreciation (fixed monthly costs are not part of it). Fuel cost is measured from the fuel records of the last 90 days: distance = last − first odometer reading, money = every fuel record after the first reading up to the last (fills without a reading count too); needs 4 readings and 200 km (`measured_status` `not_enough_fills` / `not_enough_distance`), else profile price ÷ km per litre (`fuel_cost_source` `rider_profile`). `km_per_unit` only when those fills all have a `quantity`. `cost_per_km` is `null` while the fuel cost is unknown; a bicycle is depreciation only (`fuel_unit: null`, `not_applicable`). Also the latest odometer reading (form hint). Method: `app/modules/vehicle/calculator.py` |
 
 ## Shift simulator
 

@@ -45,7 +45,7 @@ their work falls into, whether earnings are trending up or down, and what a plan
 | The rider wants to… | What the app does | Analytics |
 |---|---|---|
 | **record work with little effort** | Start/stop shift timer on Home: stopping fills in the work session, then opens the income form linked to it (skippable). Income, expense and session forms; a daily net-profit goal with a progress ring. **Works without signal**: new records wait on the phone ("รอส่ง N รายการ") and are sent in order when the connection is back; a resend after a lost response never creates a duplicate. An **Android home-screen widget** starts the timer without opening the app, shows the running time, and opens the save flow or the income form. | — |
-| **understand their own work** | TrueProfit: real net profit after fuel and wear, profit per hour, day/week/month totals. | K-Means **work patterns** (when, how long), shown only when they pass 3 statistical gates. |
+| **understand their own work** | TrueProfit: real net profit after fuel and wear, profit per hour, day/week/month totals. **My vehicle**: the real cost of one km from the rider's own fills (amount, litres, odometer) plus depreciation, as one line to use when taking a job: "jobs below ฿X/km do not cover the vehicle". | K-Means **work patterns** (when, how long), shown only when they pass 3 statistical gates. Cost per km measured only from 4 fills and 200 km; before that the profile values are used and labelled so. |
 | **analyze their income** | A **profit heat map** of net profit per hour by weekday × 2-hour slot, with the 3 best slots; a weekly trend chart. | Heat map from work sessions; moving average + linear trend, shown only when the slope is significant (p < 0.05). |
 | **decide better** | **Shift Simulator**: plan shifts as scenarios and compare estimated revenue, cost and profit before going out. | Deterministic formulas, or "from my history": the rider's own past sessions (P25–P75 range). |
 
@@ -204,8 +204,8 @@ All settings are environment variables. [`.env.example`](.env.example) lists the
 
 | Suite | Tests | Gate |
 |---|---|---|
-| Backend (pytest, real PostgreSQL + Valkey) | 402 | coverage of `app/modules` + `app/core`: **98.76%** (gate 96%) |
-| Mobile (unit + widget) | 523 | coverage of `lib/` without generated code: **97.11%** (gate 94.7%) |
+| Backend (pytest, real PostgreSQL + Valkey) | 450 | coverage of `app/modules` + `app/core`: **98.84%** (gate 96%) |
+| Mobile (unit + widget) | 553 | coverage of `lib/` without generated code: **97.20%** (gate 94.7%) |
 | Android widget (Kotlin, JUnit on the JVM) | 7 | timer text shared with the app, `Chronometer` base (not in CI) |
 | E2E (`flutter drive` on the emulator) | 1 journey | checks 17 database values through SQL, then deletes the test account |
 
@@ -281,6 +281,8 @@ the rows below leave out the Pickup and Road endpoints, which no longer exist.
   "not enough data yet", never a guess.
 - **No shift-earnings ML.** There is no per-shift public data (the Thai sources found are aggregates), so the
   Shift Simulator uses transparent formulas and the rider's own history instead of a learned model.
+- **Vehicle cost per km** covers fuel and depreciation only (fixed monthly costs such as instalments come in a
+  later PR), and is as accurate as the fills logged: a fill logged without its amount is missing money.
 - **Work-pattern accuracy** is measured on synthetic riders only. I have no labelled real data.
 - **Not deployed publicly yet.** There is also no iOS build and no e-mail delivery.
 - **The home-screen widget is Android only.** Starting works offline, but opening the app from it with no

@@ -17,6 +17,10 @@ abstract final class ProfitLimits {
   static const maxOrderCount = 10000;
   static const notesMaxLength = 500;
   static const sourceLabelMaxLength = 50;
+
+  /// Fuel records only: litres (kWh for an EV) and the odometer reading.
+  static const fuelQuantity = (maxDigits: 7, places: 2);
+  static const odometerKm = (maxDigits: 9, places: 1);
   static final firstDate = DateTime.utc(2000);
   static final lastDate = DateTime.utc(2100, 12, 31);
 
@@ -75,6 +79,12 @@ abstract class Expense with _$Expense {
     @DecimalConverter() required Decimal amount,
     String? workSessionId,
     String? description,
+
+    /// Fuel only: litres, or kWh for an EV.
+    @NullableDecimalConverter() Decimal? quantity,
+
+    /// Fuel only: the odometer at the fill.
+    @NullableDecimalConverter() Decimal? odometerKm,
     @Default(false) bool isDemo,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -85,7 +95,9 @@ abstract class Expense with _$Expense {
 }
 
 /// `POST /expenses` and `PATCH /expenses/{id}` body. `work_session_id` is not part of
-/// the form, so it is never sent and an existing link stays as it is.
+/// the form, so it is never sent and an existing link stays as it is. [quantity]
+/// and [odometerKm] are only allowed on fuel; sending `null` clears them, so a
+/// record moved to another category drops its readings.
 @Freezed(fromJson: false, toJson: true)
 abstract class ExpenseInput with _$ExpenseInput {
   @JsonSerializable(includeIfNull: true)
@@ -94,6 +106,8 @@ abstract class ExpenseInput with _$ExpenseInput {
     required ExpenseCategory category,
     @DecimalConverter() required Decimal amount,
     String? description,
+    @NullableDecimalConverter() Decimal? quantity,
+    @NullableDecimalConverter() Decimal? odometerKm,
   }) = _ExpenseInput;
 }
 

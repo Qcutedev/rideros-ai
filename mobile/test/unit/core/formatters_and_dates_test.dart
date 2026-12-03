@@ -42,6 +42,14 @@ void main() {
     expect(Formats.compact(d('100.10')), '100.1');
   });
 
+  test('Formats.grouped adds thousands separators to compact', () {
+    expect(Formats.grouped(d('12345.0')), '12,345');
+    expect(Formats.grouped(d('9876.5')), '9,876.5');
+    expect(Formats.grouped(d('999')), '999');
+    expect(Formats.grouped(d('1234567.25')), '1,234,567.25');
+    expect(Formats.grouped(d('-1500')), '-1,500');
+  });
+
   test('Formats.decimalInput gives a value the validators accept', () {
     expect(Formats.decimalInput(d('45.50')), '45.5');
     expect(Formats.decimalInput(d('120')), '120');

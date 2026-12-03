@@ -71,6 +71,34 @@ void main() {
     expect(json['category'], 'maintenance');
     expect(json['amount'], '250');
     expect(json['description'], isNull);
+    // Always sent, so a record moved off fuel drops its readings.
+    expect(json.containsKey('quantity') && json['quantity'] == null, isTrue);
+    expect(
+      json.containsKey('odometer_km') && json['odometer_km'] == null,
+      isTrue,
+    );
+  });
+
+  test('fuel quantity and odometer round-trip as decimal strings', () {
+    final json = ExpenseInput(
+      occurredOn: DateTime.utc(2026, 11, 10),
+      category: ExpenseCategory.fuel,
+      amount: d('120'),
+      quantity: d('3.25'),
+      odometerKm: d('12345.6'),
+    ).toJson();
+    expect((json['quantity'], json['odometer_km']), ('3.25', '12345.6'));
+    final expense = Expense.fromJson({
+      'id': 'e',
+      'occurred_on': '2026-11-10',
+      'category': 'fuel',
+      'amount': '120.00',
+      'quantity': '3.25',
+      'odometer_km': '12345.6',
+      'created_at': '2026-11-10T10:00:00Z',
+      'updated_at': '2026-11-10T10:00:00Z',
+    });
+    expect((expense.quantity, expense.odometerKm), (d('3.25'), d('12345.6')));
   });
 
   test('Expense parses the category enum', () {
