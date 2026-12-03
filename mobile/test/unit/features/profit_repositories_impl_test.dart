@@ -10,6 +10,7 @@ import 'package:rideros_ai/features/profit/data/profit_repositories_impl.dart';
 import 'package:rideros_ai/features/profit/domain/profit_heatmap.dart';
 import 'package:rideros_ai/features/profit/domain/profit_records.dart';
 import 'package:rideros_ai/features/profit/domain/profit_summary.dart';
+import 'package:rideros_ai/features/profit/domain/weekly_change.dart';
 import 'package:rideros_ai/features/profit/domain/work_patterns.dart';
 import 'package:rideros_ai/features/vehicle/data/vehicle_repository_impl.dart';
 import 'package:rideros_ai/features/vehicle/domain/vehicle_summary.dart';
@@ -366,6 +367,111 @@ void main() {
     adapter.handler = (o) => json(200, heatmapJson(status: 'maybe'));
     await expectLater(
       container.read(profitRepositoryProvider).heatmap(),
+      throwsA(isA<AppFailure>()),
+    );
+  });
+
+  Map<String, Object?> weeklyJson({String status = 'ok'}) => {
+    'status': status,
+    'missing': status == 'ok' ? null : 'previous',
+    'reason': 'no_working_hours',
+    'partial_week': true,
+    'current': {
+      ...metricsJson(),
+      'net_profit': '2300.00',
+      'start_date': '2026-11-09',
+      'end_date': '2026-11-10',
+    },
+    'previous': {
+      ...metricsJson(),
+      'net_profit': '3100.00',
+      'start_date': '2026-11-02',
+      'end_date': '2026-11-03',
+    },
+    'net_profit_change': '-800.00',
+    'components': [
+      {
+        'kind': 'hours',
+        'category': null,
+        'previous': '30.00',
+        'current': '24.00',
+        'effect': '-735.00',
+      },
+      {
+        'kind': 'expense',
+        'category': 'fuel',
+        'previous': '500.00',
+        'current': '700.00',
+        'effect': '-200.00',
+      },
+      {
+        'kind': 'revenue_per_hour',
+        'category': null,
+        'previous': null,
+        'current': '125.00',
+        'effect': '135.00',
+      },
+    ],
+    'sessions_without_income_count': 21,
+    'sessions_without_income': [
+      {
+        'id': 's1',
+        'started_at': '2026-11-10T11:00:00Z',
+        'ended_at': '2026-11-10T14:00:00Z',
+      },
+    ],
+    'income_without_hours_count': 2,
+    'income_without_hours_dates': ['2026-11-02', '2026-11-09'],
+    'timezone': 'Asia/Bangkok',
+    'currency': 'THB',
+  };
+
+  test('weekly change sends the date and parses lines and gaps', () async {
+    adapter.handler = (o) => json(200, weeklyJson());
+    final repository = container.read(profitRepositoryProvider);
+    final change = await repository.weeklyChange(
+      date: DateTime.utc(2026, 11, 4),
+    );
+    expect(adapter.requests.single.path, '/profit/weekly-change');
+    expect(adapter.requests.single.queryParameters, {'date': '2026-11-04'});
+    expect(change.status, WeeklyChangeStatus.ok);
+    expect((change.missing, change.noWorkingHours), (null, true));
+    expect(change.partialWeek, isTrue);
+    expect(change.current.endDate, DateTime.utc(2026, 11, 10));
+    expect(change.previous.metrics.netProfit, Decimal.parse('3100.00'));
+    expect(change.netProfitChange, Decimal.parse('-800.00'));
+    final [hours, fuel, rate] = change.components;
+    expect(
+      (hours.kind, hours.previous),
+      (ChangeKind.hours, Decimal.parse('30')),
+    );
+    expect(
+      (fuel.kind, fuel.category),
+      (ChangeKind.expense, ExpenseCategory.fuel),
+    );
+    expect((rate.kind, rate.previous), (ChangeKind.revenuePerHour, null));
+    expect(rate.effect, Decimal.parse('135'));
+    expect(change.sessionsWithoutIncomeCount, 21);
+    final session = change.sessionsWithoutIncome.single;
+    expect(session.id, 's1');
+    expect(session.startedAt, DateTime.utc(2026, 11, 10, 11).toLocal());
+    expect(change.incomeWithoutHoursCount, 2);
+    expect(change.incomeWithoutHoursDates.last, DateTime.utc(2026, 11, 9));
+    expect(change.hasGaps, isTrue);
+
+    adapter.handler = (o) => json(200, weeklyJson(status: 'insufficient_data'));
+    final empty = await repository.weeklyChange();
+    expect(adapter.requests.last.queryParameters, isEmpty);
+    expect(
+      (empty.status, empty.missing),
+      (WeeklyChangeStatus.insufficientData, MissingWeek.previous),
+    );
+  });
+
+  test('weekly change: unknown status is a format error', () async {
+    adapter.handler = (o) => json(200, weeklyJson(status: 'maybe'));
+    await expectLater(
+      container.read(profitRepositoryProvider).weeklyChange(),
       throwsA(isA<AppFailure>()),
     );
   });

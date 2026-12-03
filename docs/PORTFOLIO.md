@@ -9,10 +9,12 @@ column). Do not round them up and do not add numbers that are not in a report.
 
 - Built **RiderOS AI**, a work-analytics app for food-delivery riders: Grab and LINE MAN handle orders and
   delivery, RiderOS tells riders what their own work earns and when it pays best. Flutter (Android) client,
-  FastAPI + PostgreSQL modular-monolith backend; 1,010 automated tests and CI on GitHub Actions.
+  FastAPI + PostgreSQL modular-monolith backend; 1,051 automated tests and CI on GitHub Actions.
 - Turned the rider's own records into decisions: net profit after fuel and wear, a profit-per-hour heat map by
-  weekday × 2-hour slot (money placed through work sessions), a significance-gated trend (OLS, p < 0.05), and a
-  Shift Simulator that estimates a planned shift from the rider's history (P25–P75 range).
+  weekday × 2-hour slot (money placed through work sessions), a significance-gated trend (OLS, p < 0.05), a
+  weekly "why profit changed" split into money per reason (hours, revenue per hour, each expense category; exact,
+  nothing left over) with warnings for incomplete records, and a Shift Simulator that estimates a planned shift
+  from the rider's history (P25–P75 range).
 - Designed statistically gated K-Means "work patterns" (silhouette + 39-shuffle permutation test + bootstrap
   ARI) that cut false patterns to 1.7% while detecting 99.2% of real ones on a synthetic benchmark.
 - Cut logging to one tap: a start/stop shift timer that fills in the work session and chains straight into
@@ -29,9 +31,10 @@ column). Do not round them up and do not add numbers that are not in a report.
 
 - พัฒนา **RiderOS AI** แอปวิเคราะห์การทำงานของไรเดอร์ส่งอาหาร: Grab/LINE MAN ช่วยรับงานและส่งอาหาร ส่วน RiderOS
   ช่วยให้ไรเดอร์เข้าใจงานของตัวเอง วิเคราะห์รายได้ และตัดสินใจได้ดีขึ้น · Flutter (Android) + FastAPI + PostgreSQL ·
-  มี Test อัตโนมัติ 1,010 รายการ + CI บน GitHub Actions
+  มี Test อัตโนมัติ 1,051 รายการ + CI บน GitHub Actions
 - เปลี่ยนข้อมูลที่ไรเดอร์บันทึกเองเป็นข้อมูลช่วยตัดสินใจ: กำไรสุทธิหลังหักค่าน้ำมันและค่าเสื่อม, Heatmap กำไร/ชม.
-  ตามวัน × ช่วง 2 ชม., แนวโน้มที่แสดงเฉพาะเมื่อมีนัยสำคัญ (p < 0.05) และ Shift Simulator ที่ประมาณจากประวัติจริง
+  ตามวัน × ช่วง 2 ชม., แนวโน้มที่แสดงเฉพาะเมื่อมีนัยสำคัญ (p < 0.05), สรุปรายสัปดาห์ว่ากำไรเปลี่ยนเพราะอะไร
+  (ชั่วโมง / รายได้ต่อชม. / ค่าใช้จ่ายรายหมวด เป็นเงินที่รวมกันได้พอดี + เตือนข้อมูลไม่ครบ) และ Shift Simulator ที่ประมาณจากประวัติจริง
 - ออกแบบ K-Means "รูปแบบการทำงาน" ที่ผ่านด่านสถิติ 3 ชั้น ลดกลุ่มหลอกเหลือ 1.7% และตรวจพบกลุ่มจริง 99.2% (Benchmark ข้อมูลสังเคราะห์)
 - ทำให้การบันทึกเหลือแตะเดียว: ตัวจับเวลาเริ่ม/หยุดงาน → บันทึกช่วงทำงาน → ฟอร์มรายได้ที่ผูกกับช่วงนั้นต่อทันที
 - ทำ Security ตาม OWASP API Top 10 และวัด Performance ผ่านเป้า p95 ทุก Endpoint (0 Error จาก 5,600 Request)
@@ -58,7 +61,7 @@ column). Do not round them up and do not add numbers that are not in a report.
 
 | Number | Source |
 |---|---|
-| 1,010 tests (backend 450, mobile 553, Android widget Kotlin 7) | `scripts/regression.ps1` run 2026-12-03 (HANDOFF §4.25) |
+| 1,051 tests (backend 474, mobile 570, Android widget Kotlin 7) | `scripts/regression.ps1` run 2026-12-03 (HANDOFF §4.27) |
 | 1.7% / 99.2% | `backend/reports/work_patterns_benchmark.json`, HANDOFF §4.12 |
 | p95 and 5,600 requests (9,600 minus the removed Pickup and Road endpoints) | `docs/PERFORMANCE.md`, `backend/reports/perf_p6b.json` |
 | 0 known vulnerabilities | `docs/SECURITY_AUDIT.md` |

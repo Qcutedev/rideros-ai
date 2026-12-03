@@ -1,5 +1,5 @@
 """TrueProfit HTTP API: /work-sessions, /income, /expenses, /profit/summary, /profit/trends,
-/profit/patterns, /profit/heatmap."""
+/profit/weekly-change, /profit/patterns, /profit/heatmap."""
 
 import uuid
 from datetime import date
@@ -22,6 +22,7 @@ from app.modules.profit.schemas import (
     ProfitHeatmap,
     ProfitSummary,
     ProfitTrends,
+    WeeklyChange,
     WorkPatterns,
     WorkSessionCreate,
     WorkSessionOut,
@@ -233,6 +234,27 @@ async def profit_trends(
     return await service.trends(
         session, user.id, granularity=granularity, date_from=date_from, date_to=date_to
     )
+
+
+@profit.get("/weekly-change", response_model=WeeklyChange)
+async def profit_weekly_change(
+    user: CurrentUser,
+    session: SessionDep,
+    on: Annotated[
+        date | None,
+        Query(
+            alias="date",
+            ge=date(2000, 1, 1),
+            le=date(2100, 12, 31),
+            description="Any local date in the week (default: today)",
+        ),
+    ] = None,
+) -> WeeklyChange:
+    """Net profit of an ISO week against the week before, split into money per reason: hours,
+    revenue per hour and each expense category. A running week is compared up to today with the
+    same days of the week before. Also lists records that make the figures wrong (sessions without
+    income, income without hours). See app/modules/profit/weekly_change.py."""
+    return await service.weekly_change(session, user.id, on=on)
 
 
 @profit.get("/patterns", response_model=WorkPatterns)

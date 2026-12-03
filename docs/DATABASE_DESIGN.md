@@ -300,6 +300,9 @@ Net Profit / Hour  = Net Profit / Working Hours      → null ถ้า Working 
 - เมื่อ Working Hours = 0 หรือไม่มีข้อมูล API จะคืน `null` + `reason: "no_working_hours"` **ห้ามคืน 0 หรือ Infinity**
 - Session ที่ข้ามเที่ยงคืนนับเข้าวันที่เริ่ม (`started_at` ตาม timezone ผู้ใช้) — กฎนี้ต้องระบุใน UI และ Documentation
 - Income ที่ผูกกับ Session แล้วจะไม่นับ `working_hours` ของตัวเองซ้ำ (ป้องกันการนับชั่วโมงสองครั้ง)
+- เทียบสัปดาห์ (`GET /profit/weekly-change`) ใช้ตัวเลขชุดเดียวกับข้างบน แล้วแยกผลต่างกำไรสุทธิเป็นเงิน:
+  `ผลจากชั่วโมง = (H1 − H0) × (r0 + r1) / 2` · `ผลจากรายได้/ชม. = (r1 − r0) × (H0 + H1) / 2` (r = Revenue / Hour) ·
+  `ผลของค่าใช้จ่ายแต่ละหมวด = −(E1 − E0)` → ผลรวมเท่าผลต่างพอดี (เศษปัดไปอยู่ที่รายได้/ชม.) · สัปดาห์ที่ยังไม่จบเทียบถึงวันนี้กับวันเดียวกันของสัปดาห์ก่อน
 
 ### 3.8 `shift_scenarios`
 | Column | Type | Constraint |

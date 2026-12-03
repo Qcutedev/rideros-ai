@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../core/utils/clock.dart';
 import '../../../core/utils/date_json.dart';
+import '../../../core/utils/formatters.dart';
 import '../../../core/utils/validators.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/form_widgets.dart';
@@ -15,7 +16,12 @@ import 'profit_providers.dart';
 
 /// `/income/new` and `/income/:id`.
 class IncomeFormScreen extends ConsumerWidget {
-  const IncomeFormScreen({this.id, this.forSession, super.key});
+  const IncomeFormScreen({
+    this.id,
+    this.forSession,
+    this.forSessionId,
+    super.key,
+  });
 
   /// `null` = new record.
   final String? id;
@@ -24,11 +30,26 @@ class IncomeFormScreen extends ConsumerWidget {
   /// starts on its date, linked to it, and offers to skip.
   final WorkSession? forSession;
 
+  /// A saved work session that has no income yet (`/income/new?session=`): the
+  /// form loads it, then starts on its date, linked to it.
+  final String? forSessionId;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final id = this.id;
-    if (id == null) return _IncomeForm(forSession: forSession);
+    final sessionId = forSessionId;
+    if (id == null && sessionId != null) {
+      return RecordLoader<WorkSession>(
+        provider: workSessionDetailProvider(sessionId),
+        title: l10n.incomeAdd,
+        onRetry: () => ref.invalidate(workSessionDetailProvider(sessionId)),
+        builder: (session) => _IncomeForm(forSession: session),
+      );
+    }
+    if (id == null) {
+      return _IncomeForm(forSession: forSession, afterTimer: true);
+    }
     return RecordLoader<Income>(
       provider: incomeDetailProvider(id),
       title: l10n.incomeEditTitle,
@@ -39,10 +60,13 @@ class IncomeFormScreen extends ConsumerWidget {
 }
 
 class _IncomeForm extends ConsumerStatefulWidget {
-  const _IncomeForm({this.initial, this.forSession});
+  const _IncomeForm({this.initial, this.forSession, this.afterTimer = false});
 
   final Income? initial;
   final WorkSession? forSession;
+
+  /// [forSession] was saved by the Home timer just now (not loaded later).
+  final bool afterTimer;
 
   @override
   ConsumerState<_IncomeForm> createState() => _IncomeFormState();
@@ -127,16 +151,24 @@ class _IncomeFormState extends ConsumerState<_IncomeForm> {
       onSave: _save,
       onDelete: _initial == null ? null : _delete,
       // Straight after the timer: say the session is stored; skipping is fine.
-      header: forSession == null
-          ? null
-          : AppBanner(
-              key: const Key('income.forSession'),
-              tone: BannerTone.success,
-              message: l10n.incomeForSession(
-                sessionTimeRange(l10n, forSession),
-              ),
-            ),
-      onSkip: forSession == null ? null : () => Navigator.of(context).pop(),
+      header: switch (forSession) {
+        null => null,
+        final session when widget.afterTimer => AppBanner(
+          key: const Key('income.forSession'),
+          tone: BannerTone.success,
+          message: l10n.incomeForSession(sessionTimeRange(l10n, session)),
+        ),
+        final session => AppBanner(
+          key: const Key('income.forMissingSession'),
+          message: l10n.incomeForMissingSession(
+            Formats.date(session.startedAt, l10n.localeName),
+            sessionTimeRange(l10n, session),
+          ),
+        ),
+      },
+      onSkip: forSession != null && widget.afterTimer
+          ? () => Navigator.of(context).pop()
+          : null,
       fields: [
         DateField(
           key: const Key('income.date'),

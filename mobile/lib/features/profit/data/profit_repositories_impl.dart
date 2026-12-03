@@ -9,6 +9,7 @@ import '../domain/profit_heatmap.dart';
 import '../domain/profit_records.dart';
 import '../domain/profit_repositories.dart';
 import '../domain/profit_summary.dart';
+import '../domain/weekly_change.dart';
 import '../domain/work_patterns.dart';
 
 final incomeRepositoryProvider = Provider<IncomeRepository>(
@@ -132,6 +133,15 @@ class ProfitRepositoryImpl implements ProfitRepository {
       },
     );
     return ProfitTrends.fromJson(response.data!);
+  });
+
+  @override
+  Future<WeeklyChange> weeklyChange({DateTime? date}) => guardApi(() async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      '/profit/weekly-change',
+      queryParameters: {if (date != null) 'date': formatIsoDate(date)},
+    );
+    return WeeklyChange.fromJson(response.data!);
   });
 
   @override

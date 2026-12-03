@@ -317,3 +317,62 @@ class ProfitHeatmap(BaseModel):
     )
     timezone: str
     currency: str
+
+
+# ---- weekly change ----
+
+
+class WeekFigures(ProfitMetrics):
+    start_date: date
+    end_date: date = Field(description="Inclusive")
+
+
+class ChangeComponent(BaseModel):
+    """One reason for the change. Codes only; the app turns them into words."""
+
+    kind: Literal["hours", "revenue_per_hour", "revenue", "expense"] = Field(
+        description="revenue only when it cannot be split into hours and revenue per hour (see reason)"
+    )
+    category: ExpenseCategory | None = Field(description="Set for kind expense only")
+    previous: Decimal | None = Field(
+        description="Hours for kind hours, money otherwise; null when that week has no revenue per hour"
+    )
+    current: Decimal | None
+    effect: Decimal = Field(description="Effect on net profit; all effects add up to net_profit_change")
+
+
+class SessionWithoutIncome(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    started_at: datetime
+    ended_at: datetime
+
+
+class WeeklyChange(BaseModel):
+    """Why net profit changed against the week before. See app/modules/profit/weekly_change.py."""
+
+    status: Literal["ok", "insufficient_data"] = Field(
+        description="insufficient_data when either week has no record: components is then empty"
+    )
+    missing: Literal["previous", "current", "both"] | None = Field(description="The week(s) without records")
+    reason: NoDataReason | None = Field(
+        description="no_working_hours: a week has revenue but no hours, so revenue is one line"
+    )
+    partial_week: bool = Field(
+        description="The current week is still running: both weeks end on today's weekday"
+    )
+    current: WeekFigures
+    previous: WeekFigures
+    net_profit_change: Decimal
+    components: list[ChangeComponent] = Field(description="Largest effect first; zero effects left out")
+    sessions_without_income_count: int = Field(
+        description="Sessions in both weeks with no linked income and no unlinked income on their start date"
+    )
+    sessions_without_income: list[SessionWithoutIncome] = Field(description="Newest first, at most 20")
+    income_without_hours_count: int = Field(
+        description="Unlinked income without working_hours on a date without hours of any kind"
+    )
+    income_without_hours_dates: list[date] = Field(description="Ascending")
+    timezone: str
+    currency: str

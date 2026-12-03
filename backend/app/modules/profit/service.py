@@ -18,6 +18,7 @@ from app.modules.profit import heatmap as hm
 from app.modules.profit import patterns as pat
 from app.modules.profit import repository as repo
 from app.modules.profit import trend_analysis as trend
+from app.modules.profit import weekly_change as wc
 from app.modules.profit.models import (
     WORK_SESSION_OVERLAP_CONSTRAINT,
     ExpenseRecord,
@@ -25,6 +26,7 @@ from app.modules.profit.models import (
     WorkSession,
 )
 from app.modules.profit.schemas import (
+    ChangeComponent,
     ExpenseCreate,
     ExpenseOut,
     ExpenseUpdate,
@@ -36,8 +38,11 @@ from app.modules.profit.schemas import (
     ProfitHeatmap,
     ProfitSummary,
     ProfitTrends,
+    SessionWithoutIncome,
     TrendAnalysisOut,
     TrendPoint,
+    WeekFigures,
+    WeeklyChange,
     WorkPatterns,
     WorkSessionCreate,
     WorkSessionOut,
@@ -535,6 +540,56 @@ async def trends(
             slope_per_bucket=analysis.slope_per_bucket,
             p_value=analysis.p_value,
         ),
+    )
+
+
+# ---- weekly change ----
+
+
+async def weekly_change(
+    session: AsyncSession, user_id: uuid.UUID, *, on: date | None, now: datetime | None = None
+) -> WeeklyChange:
+    """The week of `on` (default: this week) against the same days of the week before."""
+    locale = await get_locale(session, user_id)
+    today = today_in(locale.zone, now)
+    r = wc.ranges(on or today, today)
+    days = await daily_totals(session, user_id, r.previous_first, r.current_last, locale)
+    previous, current = calc.Totals(), calc.Totals()
+    for day, t in days.items():
+        if r.previous_first <= day <= r.previous_last:
+            previous.add(t)
+        elif r.current_first <= day <= r.current_last:
+            current.add(t)
+    previous_expenses = await repo.expenses_by_category(session, user_id, r.previous_first, r.previous_last)
+    current_expenses = await repo.expenses_by_category(session, user_id, r.current_first, r.current_last)
+    result = wc.explain(previous, current, previous_expenses, current_expenses)
+
+    start, end = local_dates_to_utc_range(r.previous_first, r.current_last, locale.zone)
+    flags = await repo.session_income_flags(session, user_id, start, end)
+    unlinked = await repo.unlinked_by_day(session, user_id, r.previous_first, r.current_last)
+    gaps = wc.find_gaps(flags, unlinked, r.days, locale.zone)
+    return WeeklyChange(
+        status=result.status,
+        missing=result.missing,
+        reason=result.reason,
+        partial_week=r.partial,
+        current=WeekFigures(
+            start_date=r.current_first, end_date=r.current_last, **asdict(calc.compute_metrics(current))
+        ),
+        previous=WeekFigures(
+            start_date=r.previous_first, end_date=r.previous_last, **asdict(calc.compute_metrics(previous))
+        ),
+        net_profit_change=result.net_profit_change,
+        components=[ChangeComponent.model_validate(c, from_attributes=True) for c in result.components],
+        sessions_without_income_count=len(gaps.sessions_without_income),
+        sessions_without_income=[
+            SessionWithoutIncome.model_validate(s)
+            for s in gaps.sessions_without_income[: wc.MAX_LISTED_SESSIONS]
+        ],
+        income_without_hours_count=gaps.income_without_hours_count,
+        income_without_hours_dates=list(gaps.income_without_hours_dates),
+        timezone=locale.timezone,
+        currency=locale.currency,
     )
 
 

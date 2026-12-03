@@ -20,11 +20,13 @@ import 'widgets/pending_sync_banner.dart';
 import 'widgets/profit_heatmap_card.dart';
 import 'widgets/profit_metrics_view.dart';
 import 'widgets/trend_summary.dart';
+import 'widgets/weekly_change_card.dart';
 import 'widgets/work_patterns_card.dart';
 
 /// TrueProfit dashboard: actual revenue, expenses, net profit and hours for a day,
-/// week or month, with the net-profit trend leading up to it and the rider's
-/// work patterns (last 180 days, independent of the period).
+/// week or month (a week also explains its change against the week before),
+/// with the net-profit trend leading up to it and the rider's work patterns
+/// (last 180 days, independent of the period).
 class TrueProfitScreen extends ConsumerWidget {
   const TrueProfitScreen({super.key});
 
@@ -50,6 +52,7 @@ class TrueProfitScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () {
           unawaited(ref.read(pendingSyncProvider.notifier).flushIfWaiting());
+          ref.invalidate(weeklyChangeProvider);
           return ref.refresh(trueProfitDataProvider.future);
         },
         child: PageColumn(
@@ -179,6 +182,10 @@ class _Content extends ConsumerWidget {
                   ),
           ),
         ),
+        if (view.period == ProfitPeriod.week) ...[
+          const SizedBox(height: AppSpacing.cardGap),
+          const RevealIn(index: 1, child: WeeklyChangeCard()),
+        ],
         const SizedBox(height: AppSpacing.cardGap),
         RevealIn(
           index: 1,
