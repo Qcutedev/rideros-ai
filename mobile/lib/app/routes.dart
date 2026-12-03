@@ -38,6 +38,9 @@ abstract final class Routes {
   // Profile screens, shown over the tabs.
   static const profileDisplayName = '/profile/display-name';
   static const riderProfile = '/profile/rider';
+
+  /// "My vehicle": running cost per km measured from fuel records.
+  static const vehicle = '/profile/vehicle';
   static const deleteAccount = '/profile/delete-account';
   static const about = '/profile/about';
 

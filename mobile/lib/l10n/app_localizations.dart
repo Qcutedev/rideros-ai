@@ -1658,6 +1658,36 @@ abstract class AppLocalizations {
   /// **'รายละเอียด'**
   String get expenseDescriptionLabel;
 
+  /// No description provided for @expenseQuantityLiter.
+  ///
+  /// In th, this message translates to:
+  /// **'ปริมาณที่เติม (ลิตร)'**
+  String get expenseQuantityLiter;
+
+  /// No description provided for @expenseQuantityKwh.
+  ///
+  /// In th, this message translates to:
+  /// **'ปริมาณที่ชาร์จ (kWh)'**
+  String get expenseQuantityKwh;
+
+  /// No description provided for @expenseOdometerLabel.
+  ///
+  /// In th, this message translates to:
+  /// **'เลขไมล์ (กม.)'**
+  String get expenseOdometerLabel;
+
+  /// No description provided for @expenseOdometerHelper.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่บังคับ · ใส่ทุกครั้งที่เติม เพื่อวัดค่ารถจริงต่อกม.'**
+  String get expenseOdometerHelper;
+
+  /// No description provided for @expenseOdometerLatest.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่บังคับ · ล่าสุด {km} กม. ({date})'**
+  String expenseOdometerLatest(String km, String date);
+
   /// No description provided for @sessionTitle.
   ///
   /// In th, this message translates to:
@@ -1783,6 +1813,204 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยังไม่ได้กรอกข้อมูล แตะเพื่อตั้งค่า'**
   String get profileVehicleNotConfigured;
+
+  /// No description provided for @profileMyVehicle.
+  ///
+  /// In th, this message translates to:
+  /// **'รถของฉัน'**
+  String get profileMyVehicle;
+
+  /// No description provided for @profileMyVehicleSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่ารถจริงต่อกม. จากการเติมน้ำมัน'**
+  String get profileMyVehicleSubtitle;
+
+  /// No description provided for @vehicleTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'รถของฉัน'**
+  String get vehicleTitle;
+
+  /// No description provided for @vehicleCostTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่ารถต่อกม.'**
+  String get vehicleCostTitle;
+
+  /// No description provided for @vehicleCostValue.
+  ///
+  /// In th, this message translates to:
+  /// **'{price}/กม.'**
+  String vehicleCostValue(String price);
+
+  /// No description provided for @vehicleCostLine.
+  ///
+  /// In th, this message translates to:
+  /// **'งานที่ได้ต่ำกว่า {price}/กม. ไม่พอค่ารถ'**
+  String vehicleCostLine(String price);
+
+  /// No description provided for @vehicleCostNote.
+  ///
+  /// In th, this message translates to:
+  /// **'คิดจากค่าน้ำมันและค่าเสื่อม ไม่รวมค่างวดหรือประกัน เพราะรับงานเพิ่มไม่ทำให้ค่าเหล่านั้นเปลี่ยน'**
+  String get vehicleCostNote;
+
+  /// No description provided for @vehicleCostNoDepreciation.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่รวมค่าเสื่อม ตั้งค่าได้ในโปรไฟล์'**
+  String get vehicleCostNoDepreciation;
+
+  /// No description provided for @vehicleCostUnknownTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังคำนวณค่ารถไม่ได้'**
+  String get vehicleCostUnknownTitle;
+
+  /// No description provided for @vehicleCostUnknownFuel.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกการเติมพร้อมเลขไมล์ หรือใส่อัตราสิ้นเปลืองและราคาน้ำมันในโปรไฟล์'**
+  String get vehicleCostUnknownFuel;
+
+  /// No description provided for @vehicleCostUnknownBicycle.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่ค่าเสื่อมต่อกม. ในโปรไฟล์'**
+  String get vehicleCostUnknownBicycle;
+
+  /// No description provided for @vehicleOpenProfile.
+  ///
+  /// In th, this message translates to:
+  /// **'ตั้งค่าในโปรไฟล์'**
+  String get vehicleOpenProfile;
+
+  /// No description provided for @vehicleBreakdownSection.
+  ///
+  /// In th, this message translates to:
+  /// **'แยกตามส่วน'**
+  String get vehicleBreakdownSection;
+
+  /// No description provided for @vehicleFuelCostLiter.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าน้ำมันต่อกม.'**
+  String get vehicleFuelCostLiter;
+
+  /// No description provided for @vehicleFuelCostKwh.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าชาร์จไฟต่อกม.'**
+  String get vehicleFuelCostKwh;
+
+  /// No description provided for @vehicleDepreciation.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าเสื่อมต่อกม.'**
+  String get vehicleDepreciation;
+
+  /// No description provided for @vehicleNotSet.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่ได้ตั้ง'**
+  String get vehicleNotSet;
+
+  /// No description provided for @vehicleSourceMeasured.
+  ///
+  /// In th, this message translates to:
+  /// **'วัดจริง'**
+  String get vehicleSourceMeasured;
+
+  /// No description provided for @vehicleSourceProfile.
+  ///
+  /// In th, this message translates to:
+  /// **'จากโปรไฟล์'**
+  String get vehicleSourceProfile;
+
+  /// No description provided for @vehicleMeasuredSection.
+  ///
+  /// In th, this message translates to:
+  /// **'วัดจากการเติม ({days} วันล่าสุด)'**
+  String vehicleMeasuredSection(int days);
+
+  /// No description provided for @vehicleEconomyLiter.
+  ///
+  /// In th, this message translates to:
+  /// **'{km} กม./ลิตร'**
+  String vehicleEconomyLiter(String km);
+
+  /// No description provided for @vehicleEconomyKwh.
+  ///
+  /// In th, this message translates to:
+  /// **'{km} กม./kWh'**
+  String vehicleEconomyKwh(String km);
+
+  /// No description provided for @vehicleMeasuredFrom.
+  ///
+  /// In th, this message translates to:
+  /// **'จากการเติม {fills} ครั้ง ระยะ {km} กม.'**
+  String vehicleMeasuredFrom(int fills, String km);
+
+  /// No description provided for @vehicleMissingQuantity.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่ปริมาณทุกครั้งที่เติม เพื่อดูอัตราสิ้นเปลือง'**
+  String get vehicleMissingQuantity;
+
+  /// No description provided for @vehicleUseInProfile.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้ค่านี้ในโปรไฟล์'**
+  String get vehicleUseInProfile;
+
+  /// No description provided for @vehicleProfileUpdated.
+  ///
+  /// In th, this message translates to:
+  /// **'อัปเดตอัตราสิ้นเปลืองในโปรไฟล์แล้ว'**
+  String get vehicleProfileUpdated;
+
+  /// No description provided for @vehicleMatchesProfile.
+  ///
+  /// In th, this message translates to:
+  /// **'ตรงกับค่าในโปรไฟล์แล้ว'**
+  String get vehicleMatchesProfile;
+
+  /// No description provided for @vehicleNeedFills.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกการเติมพร้อมเลขไมล์อีก {count} ครั้ง เพื่อวัดค่ารถจริง'**
+  String vehicleNeedFills(int count);
+
+  /// No description provided for @vehicleNeedDistance.
+  ///
+  /// In th, this message translates to:
+  /// **'วิ่งอีกราว {km} กม. แล้วบันทึกการเติมพร้อมเลขไมล์ เพื่อวัดค่ารถจริง'**
+  String vehicleNeedDistance(String km);
+
+  /// No description provided for @vehicleLatestOdometer.
+  ///
+  /// In th, this message translates to:
+  /// **'เลขไมล์ล่าสุด {km} กม. · {date}'**
+  String vehicleLatestOdometer(String km, String date);
+
+  /// No description provided for @vehicleHowTo.
+  ///
+  /// In th, this message translates to:
+  /// **'ตอนเติม บันทึกค่าใช้จ่ายหมวดน้ำมัน/ชาร์จไฟ พร้อมปริมาณและเลขไมล์ ไม่ต้องเติมเต็มถัง'**
+  String get vehicleHowTo;
+
+  /// No description provided for @vehicleAddFill.
+  ///
+  /// In th, this message translates to:
+  /// **'บันทึกการเติม'**
+  String get vehicleAddFill;
+
+  /// No description provided for @vehicleBicycleNote.
+  ///
+  /// In th, this message translates to:
+  /// **'จักรยานไม่มีค่าน้ำมัน ค่ารถคือค่าเสื่อมอย่างเดียว'**
+  String get vehicleBicycleNote;
 
   /// No description provided for @profileFuelEconomyValue.
   ///
@@ -1993,6 +2221,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'รหัสรายการซ้ำกับรายการอื่น'**
   String get failureDuplicateId;
+
+  /// No description provided for @failureOdometerOutOfOrder.
+  ///
+  /// In th, this message translates to:
+  /// **'เลขไมล์ไม่เรียงตามวันที่ ต้องไม่น้อยกว่าการเติมวันก่อนหน้า และไม่มากกว่าการเติมวันถัดไป'**
+  String get failureOdometerOutOfOrder;
 
   /// No description provided for @badgeEstimate.
   ///

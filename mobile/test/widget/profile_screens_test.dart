@@ -108,6 +108,7 @@ void main() {
     for (final (key, route) in [
       ('profile.displayName', Routes.profileDisplayName),
       ('profile.vehicle', Routes.riderProfile),
+      ('profile.myVehicle', Routes.vehicle),
       ('profile.timezone', Routes.riderProfile),
       ('profile.about', Routes.about),
       ('profile.deleteAccount', Routes.deleteAccount),

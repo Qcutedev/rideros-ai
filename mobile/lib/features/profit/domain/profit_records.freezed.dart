@@ -609,7 +609,9 @@ as String?,
 /// @nodoc
 mixin _$Expense {
 
- String get id;@DateOnlyConverter() DateTime get occurredOn; ExpenseCategory get category;@DecimalConverter() Decimal get amount; String? get workSessionId; String? get description; bool get isDemo; DateTime get createdAt; DateTime get updatedAt;
+ String get id;@DateOnlyConverter() DateTime get occurredOn; ExpenseCategory get category;@DecimalConverter() Decimal get amount; String? get workSessionId; String? get description;/// Fuel only: litres, or kWh for an EV.
+@NullableDecimalConverter() Decimal? get quantity;/// Fuel only: the odometer at the fill.
+@NullableDecimalConverter() Decimal? get odometerKm; bool get isDemo; DateTime get createdAt; DateTime get updatedAt;
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -623,20 +625,20 @@ $ExpenseCopyWith<Expense> get copyWith => _$ExpenseCopyWithImpl<Expense>(this as
 @override
 bool operator ==(Object other) {
   final _this = this as Expense;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Expense&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.workSessionId, _this.workSessionId) || other.workSessionId == _this.workSessionId)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.isDemo, _this.isDemo) || other.isDemo == _this.isDemo)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Expense&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.workSessionId, _this.workSessionId) || other.workSessionId == _this.workSessionId)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.odometerKm, _this.odometerKm) || other.odometerKm == _this.odometerKm)&&(identical(other.isDemo, _this.isDemo) || other.isDemo == _this.isDemo)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Expense;
-  return Object.hash(runtimeType,_this.id,_this.occurredOn,_this.category,_this.amount,_this.workSessionId,_this.description,_this.isDemo,_this.createdAt,_this.updatedAt);
+  return Object.hash(runtimeType,_this.id,_this.occurredOn,_this.category,_this.amount,_this.workSessionId,_this.description,_this.quantity,_this.odometerKm,_this.isDemo,_this.createdAt,_this.updatedAt);
 }
 
 @override
 String toString() {
   final _this = this as Expense;
-  return 'Expense(id: ${_this.id}, occurredOn: ${_this.occurredOn}, category: ${_this.category}, amount: ${_this.amount}, workSessionId: ${_this.workSessionId}, description: ${_this.description}, isDemo: ${_this.isDemo}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
+  return 'Expense(id: ${_this.id}, occurredOn: ${_this.occurredOn}, category: ${_this.category}, amount: ${_this.amount}, workSessionId: ${_this.workSessionId}, description: ${_this.description}, quantity: ${_this.quantity}, odometerKm: ${_this.odometerKm}, isDemo: ${_this.isDemo}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt})';
 }
 
 
@@ -647,7 +649,7 @@ abstract mixin class $ExpenseCopyWith<$Res>  {
   factory $ExpenseCopyWith(Expense value, $Res Function(Expense) _then) = _$ExpenseCopyWithImpl;
 @useResult
 $Res call({
- String id,@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? workSessionId, String? description, bool isDemo, DateTime createdAt, DateTime updatedAt
+ String id,@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? workSessionId, String? description,@NullableDecimalConverter() Decimal? quantity,@NullableDecimalConverter() Decimal? odometerKm, bool isDemo, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -664,7 +666,7 @@ class _$ExpenseCopyWithImpl<$Res>
 
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? occurredOn = null,Object? category = null,Object? amount = null,Object? workSessionId = freezed,Object? description = freezed,Object? isDemo = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? occurredOn = null,Object? category = null,Object? amount = null,Object? workSessionId = freezed,Object? description = freezed,Object? quantity = freezed,Object? odometerKm = freezed,Object? isDemo = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(Expense(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
@@ -672,7 +674,9 @@ as DateTime,category: null == category ? _self.category : category // ignore: ca
 as ExpenseCategory,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Decimal,workSessionId: freezed == workSessionId ? _self.workSessionId : workSessionId // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
+as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as Decimal?,odometerKm: freezed == odometerKm ? _self.odometerKm : odometerKm // ignore: cast_nullable_to_non_nullable
+as Decimal?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -760,10 +764,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
-return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.quantity,_that.odometerKm,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
   return orElse();
 
 }
@@ -781,10 +785,10 @@ return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.work
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _Expense():
-return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.quantity,_that.odometerKm,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -801,10 +805,10 @@ return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.work
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? workSessionId,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm,  bool isDemo,  DateTime createdAt,  DateTime updatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _Expense() when $default != null:
-return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
+return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.workSessionId,_that.description,_that.quantity,_that.odometerKm,_that.isDemo,_that.createdAt,_that.updatedAt);case _:
   return null;
 
 }
@@ -816,7 +820,7 @@ return $default(_that.id,_that.occurredOn,_that.category,_that.amount,_that.work
 @JsonSerializable()
 
 class _Expense implements Expense {
-  const _Expense({required this.id, @DateOnlyConverter() required this.occurredOn, required this.category, @DecimalConverter() required this.amount, this.workSessionId, this.description, this.isDemo = false, required this.createdAt, required this.updatedAt});
+  const _Expense({required this.id, @DateOnlyConverter() required this.occurredOn, required this.category, @DecimalConverter() required this.amount, this.workSessionId, this.description, @NullableDecimalConverter() this.quantity, @NullableDecimalConverter() this.odometerKm, this.isDemo = false, required this.createdAt, required this.updatedAt});
   factory _Expense.fromJson(Map<String, dynamic> json) => _$ExpenseFromJson(json);
 
 @override final  String id;
@@ -825,6 +829,10 @@ class _Expense implements Expense {
 @override@DecimalConverter() final  Decimal amount;
 @override final  String? workSessionId;
 @override final  String? description;
+/// Fuel only: litres, or kWh for an EV.
+@override@NullableDecimalConverter() final  Decimal? quantity;
+/// Fuel only: the odometer at the fill.
+@override@NullableDecimalConverter() final  Decimal? odometerKm;
 @override@JsonKey() final  bool isDemo;
 @override final  DateTime createdAt;
 @override final  DateTime updatedAt;
@@ -842,18 +850,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.category, category) || other.category == category)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.workSessionId, workSessionId) || other.workSessionId == workSessionId)&&(identical(other.description, description) || other.description == description)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Expense&&(identical(other.id, id) || other.id == id)&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.category, category) || other.category == category)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.workSessionId, workSessionId) || other.workSessionId == workSessionId)&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.odometerKm, odometerKm) || other.odometerKm == odometerKm)&&(identical(other.isDemo, isDemo) || other.isDemo == isDemo)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,occurredOn,category,amount,workSessionId,description,isDemo,createdAt,updatedAt);
+    return Object.hash(runtimeType,id,occurredOn,category,amount,workSessionId,description,quantity,odometerKm,isDemo,createdAt,updatedAt);
 }
 
 @override
 String toString() {
-    return 'Expense(id: $id, occurredOn: $occurredOn, category: $category, amount: $amount, workSessionId: $workSessionId, description: $description, isDemo: $isDemo, createdAt: $createdAt, updatedAt: $updatedAt)';
+    return 'Expense(id: $id, occurredOn: $occurredOn, category: $category, amount: $amount, workSessionId: $workSessionId, description: $description, quantity: $quantity, odometerKm: $odometerKm, isDemo: $isDemo, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -864,7 +872,7 @@ abstract mixin class _$ExpenseCopyWith<$Res> implements $ExpenseCopyWith<$Res> {
   factory _$ExpenseCopyWith(_Expense value, $Res Function(_Expense) _then) = __$ExpenseCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? workSessionId, String? description, bool isDemo, DateTime createdAt, DateTime updatedAt
+ String id,@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? workSessionId, String? description,@NullableDecimalConverter() Decimal? quantity,@NullableDecimalConverter() Decimal? odometerKm, bool isDemo, DateTime createdAt, DateTime updatedAt
 });
 
 
@@ -881,7 +889,7 @@ class __$ExpenseCopyWithImpl<$Res>
 
 /// Create a copy of Expense
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? occurredOn = null,Object? category = null,Object? amount = null,Object? workSessionId = freezed,Object? description = freezed,Object? isDemo = null,Object? createdAt = null,Object? updatedAt = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? occurredOn = null,Object? category = null,Object? amount = null,Object? workSessionId = freezed,Object? description = freezed,Object? quantity = freezed,Object? odometerKm = freezed,Object? isDemo = null,Object? createdAt = null,Object? updatedAt = null,}) {
   return _then(_Expense(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
@@ -889,7 +897,9 @@ as DateTime,category: null == category ? _self.category : category // ignore: ca
 as ExpenseCategory,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Decimal,workSessionId: freezed == workSessionId ? _self.workSessionId : workSessionId // ignore: cast_nullable_to_non_nullable
 as String?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
+as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as Decimal?,odometerKm: freezed == odometerKm ? _self.odometerKm : odometerKm // ignore: cast_nullable_to_non_nullable
+as Decimal?,isDemo: null == isDemo ? _self.isDemo : isDemo // ignore: cast_nullable_to_non_nullable
 as bool,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,updatedAt: null == updatedAt ? _self.updatedAt : updatedAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
@@ -902,7 +912,7 @@ as DateTime,
 /// @nodoc
 mixin _$ExpenseInput {
 
-@DateOnlyConverter() DateTime get occurredOn; ExpenseCategory get category;@DecimalConverter() Decimal get amount; String? get description;
+@DateOnlyConverter() DateTime get occurredOn; ExpenseCategory get category;@DecimalConverter() Decimal get amount; String? get description;@NullableDecimalConverter() Decimal? get quantity;@NullableDecimalConverter() Decimal? get odometerKm;
 /// Create a copy of ExpenseInput
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -916,20 +926,20 @@ $ExpenseInputCopyWith<ExpenseInput> get copyWith => _$ExpenseInputCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as ExpenseInput;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseInput&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.description, _this.description) || other.description == _this.description));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExpenseInput&&(identical(other.occurredOn, _this.occurredOn) || other.occurredOn == _this.occurredOn)&&(identical(other.category, _this.category) || other.category == _this.category)&&(identical(other.amount, _this.amount) || other.amount == _this.amount)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.quantity, _this.quantity) || other.quantity == _this.quantity)&&(identical(other.odometerKm, _this.odometerKm) || other.odometerKm == _this.odometerKm));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ExpenseInput;
-  return Object.hash(runtimeType,_this.occurredOn,_this.category,_this.amount,_this.description);
+  return Object.hash(runtimeType,_this.occurredOn,_this.category,_this.amount,_this.description,_this.quantity,_this.odometerKm);
 }
 
 @override
 String toString() {
   final _this = this as ExpenseInput;
-  return 'ExpenseInput(occurredOn: ${_this.occurredOn}, category: ${_this.category}, amount: ${_this.amount}, description: ${_this.description})';
+  return 'ExpenseInput(occurredOn: ${_this.occurredOn}, category: ${_this.category}, amount: ${_this.amount}, description: ${_this.description}, quantity: ${_this.quantity}, odometerKm: ${_this.odometerKm})';
 }
 
 
@@ -940,7 +950,7 @@ abstract mixin class $ExpenseInputCopyWith<$Res>  {
   factory $ExpenseInputCopyWith(ExpenseInput value, $Res Function(ExpenseInput) _then) = _$ExpenseInputCopyWithImpl;
 @useResult
 $Res call({
-@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? description
+@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? description,@NullableDecimalConverter() Decimal? quantity,@NullableDecimalConverter() Decimal? odometerKm
 });
 
 
@@ -957,13 +967,15 @@ class _$ExpenseInputCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseInput
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? occurredOn = null,Object? category = null,Object? amount = null,Object? description = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? occurredOn = null,Object? category = null,Object? amount = null,Object? description = freezed,Object? quantity = freezed,Object? odometerKm = freezed,}) {
   return _then(ExpenseInput(
 occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
 as DateTime,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ExpenseCategory,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Decimal,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as Decimal?,odometerKm: freezed == odometerKm ? _self.odometerKm : odometerKm // ignore: cast_nullable_to_non_nullable
+as Decimal?,
   ));
 }
 
@@ -1048,10 +1060,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExpenseInput() when $default != null:
-return $default(_that.occurredOn,_that.category,_that.amount,_that.description);case _:
+return $default(_that.occurredOn,_that.category,_that.amount,_that.description,_that.quantity,_that.odometerKm);case _:
   return orElse();
 
 }
@@ -1069,10 +1081,10 @@ return $default(_that.occurredOn,_that.category,_that.amount,_that.description);
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm)  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseInput():
-return $default(_that.occurredOn,_that.category,_that.amount,_that.description);case _:
+return $default(_that.occurredOn,_that.category,_that.amount,_that.description,_that.quantity,_that.odometerKm);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1089,10 +1101,10 @@ return $default(_that.occurredOn,_that.category,_that.amount,_that.description);
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@DateOnlyConverter()  DateTime occurredOn,  ExpenseCategory category, @DecimalConverter()  Decimal amount,  String? description, @NullableDecimalConverter()  Decimal? quantity, @NullableDecimalConverter()  Decimal? odometerKm)?  $default,) {final _that = this;
 switch (_that) {
 case _ExpenseInput() when $default != null:
-return $default(_that.occurredOn,_that.category,_that.amount,_that.description);case _:
+return $default(_that.occurredOn,_that.category,_that.amount,_that.description,_that.quantity,_that.odometerKm);case _:
   return null;
 
 }
@@ -1104,13 +1116,15 @@ return $default(_that.occurredOn,_that.category,_that.amount,_that.description);
 
 @JsonSerializable(includeIfNull: true)
 class _ExpenseInput implements ExpenseInput {
-  const _ExpenseInput({@DateOnlyConverter() required this.occurredOn, required this.category, @DecimalConverter() required this.amount, this.description});
+  const _ExpenseInput({@DateOnlyConverter() required this.occurredOn, required this.category, @DecimalConverter() required this.amount, this.description, @NullableDecimalConverter() this.quantity, @NullableDecimalConverter() this.odometerKm});
   
 
 @override@DateOnlyConverter() final  DateTime occurredOn;
 @override final  ExpenseCategory category;
 @override@DecimalConverter() final  Decimal amount;
 @override final  String? description;
+@override@NullableDecimalConverter() final  Decimal? quantity;
+@override@NullableDecimalConverter() final  Decimal? odometerKm;
 
 /// Create a copy of ExpenseInput
 /// with the given fields replaced by the non-null parameter values.
@@ -1125,18 +1139,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseInput&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.category, category) || other.category == category)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.description, description) || other.description == description));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExpenseInput&&(identical(other.occurredOn, occurredOn) || other.occurredOn == occurredOn)&&(identical(other.category, category) || other.category == category)&&(identical(other.amount, amount) || other.amount == amount)&&(identical(other.description, description) || other.description == description)&&(identical(other.quantity, quantity) || other.quantity == quantity)&&(identical(other.odometerKm, odometerKm) || other.odometerKm == odometerKm));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,occurredOn,category,amount,description);
+    return Object.hash(runtimeType,occurredOn,category,amount,description,quantity,odometerKm);
 }
 
 @override
 String toString() {
-    return 'ExpenseInput(occurredOn: $occurredOn, category: $category, amount: $amount, description: $description)';
+    return 'ExpenseInput(occurredOn: $occurredOn, category: $category, amount: $amount, description: $description, quantity: $quantity, odometerKm: $odometerKm)';
 }
 
 
@@ -1147,7 +1161,7 @@ abstract mixin class _$ExpenseInputCopyWith<$Res> implements $ExpenseInputCopyWi
   factory _$ExpenseInputCopyWith(_ExpenseInput value, $Res Function(_ExpenseInput) _then) = __$ExpenseInputCopyWithImpl;
 @override @useResult
 $Res call({
-@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? description
+@DateOnlyConverter() DateTime occurredOn, ExpenseCategory category,@DecimalConverter() Decimal amount, String? description,@NullableDecimalConverter() Decimal? quantity,@NullableDecimalConverter() Decimal? odometerKm
 });
 
 
@@ -1164,13 +1178,15 @@ class __$ExpenseInputCopyWithImpl<$Res>
 
 /// Create a copy of ExpenseInput
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? occurredOn = null,Object? category = null,Object? amount = null,Object? description = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? occurredOn = null,Object? category = null,Object? amount = null,Object? description = freezed,Object? quantity = freezed,Object? odometerKm = freezed,}) {
   return _then(_ExpenseInput(
 occurredOn: null == occurredOn ? _self.occurredOn : occurredOn // ignore: cast_nullable_to_non_nullable
 as DateTime,category: null == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
 as ExpenseCategory,amount: null == amount ? _self.amount : amount // ignore: cast_nullable_to_non_nullable
 as Decimal,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,quantity: freezed == quantity ? _self.quantity : quantity // ignore: cast_nullable_to_non_nullable
+as Decimal?,odometerKm: freezed == odometerKm ? _self.odometerKm : odometerKm // ignore: cast_nullable_to_non_nullable
+as Decimal?,
   ));
 }
 

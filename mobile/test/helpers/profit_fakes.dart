@@ -15,6 +15,8 @@ import 'package:rideros_ai/features/profit/domain/profit_repositories.dart';
 import 'package:rideros_ai/features/profit/domain/profit_summary.dart';
 import 'package:rideros_ai/features/profit/domain/shift_timer.dart';
 import 'package:rideros_ai/features/profit/domain/work_patterns.dart';
+import 'package:rideros_ai/features/vehicle/domain/vehicle_repository.dart';
+import 'package:rideros_ai/features/vehicle/domain/vehicle_summary.dart';
 
 Decimal d(String value) => Decimal.parse(value);
 
@@ -400,6 +402,8 @@ FakeRecordRepository<Expense, ExpenseInput> fakeExpenseRepository() =>
         amount: i.amount,
         workSessionId: previous is Expense ? previous.workSessionId : null,
         description: i.description,
+        quantity: i.quantity,
+        odometerKm: i.odometerKm,
         createdAt: testCreatedAt,
         updatedAt: testCreatedAt,
       ),
@@ -431,6 +435,52 @@ class ProfitFakes {
   final pendingStore = MemoryPendingRecordStore();
   final sender = FakePendingRecordSender();
   final widget = MemoryWidgetStorage();
+  final vehicle = FakeVehicleRepository();
+}
+
+/// `GET /vehicle/summary` as the server sends it; defaults: a motorcycle with
+/// no fills and no profile costs.
+VehicleSummary vehicleSummary({
+  FuelUnit? fuelUnit = FuelUnit.liter,
+  MeasuredStatus measuredStatus = MeasuredStatus.notEnoughFills,
+  int fillCount = 0,
+  String distanceKm = '0',
+  String? latestOdometerKm,
+  DateTime? latestOdometerOn,
+  String? kmPerUnit,
+  String? fuelCostPerKm,
+  FuelCostSource? fuelCostSource,
+  String? depreciationPerKm,
+  String? costPerKm,
+}) => VehicleSummary(
+  fuelUnit: fuelUnit,
+  windowDays: 90,
+  minFills: 4,
+  minDistanceKm: 200,
+  fillCount: fillCount,
+  distanceKm: d(distanceKm),
+  measuredStatus: measuredStatus,
+  currency: 'THB',
+  latestOdometerKm: latestOdometerKm == null ? null : d(latestOdometerKm),
+  latestOdometerOn: latestOdometerOn,
+  kmPerUnit: kmPerUnit == null ? null : d(kmPerUnit),
+  fuelCostPerKm: fuelCostPerKm == null ? null : d(fuelCostPerKm),
+  fuelCostSource: fuelCostSource,
+  depreciationPerKm: depreciationPerKm == null ? null : d(depreciationPerKm),
+  costPerKm: costPerKm == null ? null : d(costPerKm),
+);
+
+class FakeVehicleRepository implements VehicleRepository {
+  VehicleSummary result = vehicleSummary();
+  Object? error;
+  int fetches = 0;
+
+  @override
+  Future<VehicleSummary> summary() async {
+    fetches++;
+    if (error != null) throw error!;
+    return result;
+  }
 }
 
 /// The Android home-screen widget's storage without the device.

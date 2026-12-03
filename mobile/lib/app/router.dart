@@ -29,6 +29,7 @@ import '../features/shifts/presentation/shift_detail_screen.dart';
 import '../features/shifts/presentation/shift_form_screen.dart';
 import '../features/shifts/presentation/shifts_screen.dart';
 import '../features/shifts/presentation/work_session_picker_screen.dart';
+import '../features/vehicle/presentation/vehicle_screen.dart';
 import 'app_shell.dart';
 import 'early_links.dart';
 import 'routes.dart';
@@ -274,7 +275,9 @@ List<GoRoute> formRoutes(GlobalKey<NavigatorState> root) => [
   GoRoute(
     parentNavigatorKey: root,
     path: Routes.expenseNew,
-    builder: (context, state) => const ExpenseFormScreen(),
+    // `extra`: a preselected category ("My vehicle" opens fuel; in-app only).
+    builder: (context, state) =>
+        ExpenseFormScreen(initialCategory: state.extra as ExpenseCategory?),
   ),
   GoRoute(
     parentNavigatorKey: root,
@@ -333,6 +336,11 @@ List<GoRoute> profileRoutes(GlobalKey<NavigatorState> root) => [
     parentNavigatorKey: root,
     path: Routes.riderProfile,
     builder: (context, state) => const RiderProfileFormScreen(),
+  ),
+  GoRoute(
+    parentNavigatorKey: root,
+    path: Routes.vehicle,
+    builder: (context, state) => const VehicleScreen(),
   ),
   GoRoute(
     parentNavigatorKey: root,

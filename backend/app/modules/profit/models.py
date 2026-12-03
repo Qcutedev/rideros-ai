@@ -103,6 +103,12 @@ class ExpenseRecord(Base):
             f"description IS NULL OR char_length(description) <= {NOTES_MAX_LENGTH}",
             name="description_length",
         ),
+        CheckConstraint("quantity IS NULL OR quantity > 0", name="quantity"),
+        CheckConstraint("odometer_km IS NULL OR odometer_km >= 0", name="odometer_km"),
+        CheckConstraint(
+            "category = 'fuel' OR (quantity IS NULL AND odometer_km IS NULL)",
+            name="fuel_fields_only_for_fuel",
+        ),
         Index("ix_expense_records_user_id_occurred_on", "user_id", text("occurred_on DESC")),
         Index("ix_expense_records_user_id_category", "user_id", "category"),
         Index("ix_expense_records_work_session_id", "work_session_id"),
@@ -115,6 +121,9 @@ class ExpenseRecord(Base):
     category: Mapped[str] = mapped_column(Text, nullable=False)
     amount: Mapped[Decimal] = mapped_column(Numeric(12, 2), nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
+    # Fuel only: litres (kWh for an EV) and the odometer at the fill (/vehicle/summary measures from them).
+    quantity: Mapped[Decimal | None] = mapped_column(Numeric(7, 2))
+    odometer_km: Mapped[Decimal | None] = mapped_column(Numeric(9, 1))
     is_demo: Mapped[bool] = _is_demo()
     created_at: Mapped[datetime] = created_at_column()
     updated_at: Mapped[datetime] = updated_at_column()

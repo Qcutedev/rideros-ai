@@ -101,6 +101,7 @@ abstract final class ApiErrorCode {
   static const workSessionTooLong = 'work_session_too_long';
   static const invalidWorkSession = 'invalid_work_session';
   static const duplicateId = 'duplicate_id';
+  static const odometerOutOfOrder = 'odometer_out_of_order';
 
   // Shift simulator.
   static const invalidShiftLength = 'invalid_shift_length';

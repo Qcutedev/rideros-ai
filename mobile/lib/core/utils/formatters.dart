@@ -29,6 +29,15 @@ abstract final class Formats {
         : fixed;
   }
 
+  /// [compact] with thousands separators: `12345.0` → `12,345`, `9876.5` → `9,876.5`.
+  static String grouped(Decimal value) {
+    final text = compact(value.abs());
+    final dot = text.indexOf('.');
+    final integer = dot < 0 ? text : text.substring(0, dot);
+    final sign = value < Decimal.zero ? '-' : '';
+    return '$sign${_group(integer)}${dot < 0 ? '' : text.substring(dot)}';
+  }
+
   /// Plain decimal for an input field: `45.50` → `45.5`, `12.00` → `12`.
   static String decimalInput(Decimal value) {
     final text = value.toString();
