@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:decimal/decimal.dart';
 import 'package:rideros_ai/core/errors/app_failure.dart';
 import 'package:rideros_ai/core/network/paged_result.dart';
+import 'package:rideros_ai/core/platform/widget_storage.dart';
 import 'package:rideros_ai/core/utils/date_json.dart';
 import 'package:rideros_ai/features/profit/data/pending_record_store.dart';
 import 'package:rideros_ai/features/profit/data/shift_timer_store.dart';
@@ -429,6 +430,33 @@ class ProfitFakes {
   final timer = MemoryShiftTimerStore();
   final pendingStore = MemoryPendingRecordStore();
   final sender = FakePendingRecordSender();
+  final widget = MemoryWidgetStorage();
+}
+
+/// The Android home-screen widget's storage without the device.
+class MemoryWidgetStorage implements WidgetStorage {
+  final entries = <String, String>{};
+  Object? error;
+  Object? refreshError;
+  int refreshes = 0;
+
+  @override
+  Future<String?> read(String key) async {
+    if (error != null) throw error!;
+    return entries[key];
+  }
+
+  @override
+  Future<void> write(String key, String? value) async {
+    if (error != null) throw error!;
+    value == null ? entries.remove(key) : entries[key] = value;
+  }
+
+  @override
+  Future<void> refresh() async {
+    if (refreshError != null) throw refreshError!;
+    refreshes++;
+  }
 }
 
 /// The offline queue's storage without the device.

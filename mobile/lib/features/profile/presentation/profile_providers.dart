@@ -5,6 +5,8 @@ import '../../../core/presentation/submit_notifier.dart';
 import '../../auth/domain/session_state.dart';
 import '../../auth/presentation/session_controller.dart';
 import '../../profit/data/pending_record_store.dart';
+import '../../profit/data/shift_timer_store.dart';
+import '../../profit/domain/shift_timer.dart';
 import '../../profit/presentation/profit_providers.dart';
 import '../data/rider_profile_repository_impl.dart';
 import '../domain/rider_profile.dart';
@@ -60,18 +62,25 @@ final displayNameFormProvider =
     );
 
 /// Deleting the account signs out; the router guard then shows the login screen.
-/// Records still waiting in the offline queue of that account are dropped.
+/// Records still waiting in the offline queue of that account are dropped, and
+/// so is its Home timer.
 class DeleteAccountController extends SubmitNotifier {
   Future<bool> delete(String password) => run(() async {
     final session = ref.read(sessionControllerProvider);
     final userId = session is SignedIn ? session.user.id : null;
     final queue = ref.read(pendingRecordStoreProvider);
+    final timer = ref.read(shiftTimerStoreProvider);
     await ref.read(sessionControllerProvider.notifier).deleteAccount(password);
     if (userId == null) return;
     try {
       await queue.write(userId, const []);
     } catch (_) {
       // The account is gone either way; a leftover entry is never sent.
+    }
+    try {
+      await timer.write(userId, const TimerIdle());
+    } catch (_) {
+      // Nobody can sign in to that account again to see it.
     }
   });
 }

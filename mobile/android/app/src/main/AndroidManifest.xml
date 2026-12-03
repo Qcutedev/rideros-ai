@@ -41,6 +41,26 @@
               android:name="flutter_deeplinking_enabled"
               android:value="true" />
         </activity>
+        <!-- Home-screen "start work" widget. Exported for the launcher's update broadcasts;
+             the clock actions only make it redraw. Its links open MainActivity as explicit
+             intents (no intent-filter), see widget/WidgetLinks.kt. -->
+        <receiver
+            android:name=".widget.ShiftWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+                <action android:name="android.intent.action.TIME_SET"/>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/shift_widget_info"/>
+        </receiver>
+        <!-- The widget's "start" button: reachable only through the widget's PendingIntent. -->
+        <receiver
+            android:name=".widget.ShiftWidgetActionReceiver"
+            android:exported="false"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

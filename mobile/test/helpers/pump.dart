@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:rideros_ai/app/router.dart';
 import 'package:rideros_ai/app/theme/app_theme.dart';
+import 'package:rideros_ai/core/platform/widget_storage.dart';
 import 'package:rideros_ai/core/utils/clock.dart';
 import 'package:rideros_ai/features/auth/data/auth_repository_impl.dart';
 import 'package:rideros_ai/features/profile/data/rider_profile_repository_impl.dart';
@@ -42,6 +43,7 @@ List<Override> fakeRepositories(
     shiftTimerStoreProvider.overrideWithValue(p.timer),
     pendingRecordStoreProvider.overrideWithValue(p.pendingStore),
     pendingRecordSenderProvider.overrideWithValue(p.sender),
+    widgetStorageProvider.overrideWithValue(p.widget),
     clockProvider.overrideWithValue(testNow),
   ];
 }

@@ -124,4 +124,51 @@ void main() {
       expect(redirect(const SignedOut(), Uri.parse(Routes.home)), Routes.login);
     });
   });
+
+  group('widget link', () {
+    final income = Uri.parse('rideros://widget/income');
+    final stop = Uri.parse('rideros://widget/stop');
+
+    test('maps rideros://widget/<action> to Home with that action', () {
+      expect(widgetLinkLocation(income).toString(), '/home?widget=income');
+      expect(widgetLinkLocation(stop).toString(), '/home?widget=save-timer');
+      expect(
+        widgetLinkLocation(Uri.parse('rideros://widget/save-timer')).toString(),
+        '/home?widget=save-timer',
+      );
+      // An unknown action still opens the app on Home.
+      expect(
+        widgetLinkLocation(Uri.parse('rideros://widget/other')).toString(),
+        Routes.home,
+      );
+      expect(widgetLinkLocation(Uri.parse('rideros://reset-password')), isNull);
+      expect(widgetLinkLocation(Uri.parse('https://widget/income')), isNull);
+      expect(widgetLinkLocation(Uri.parse('/home?widget=income')), isNull);
+    });
+
+    test('WidgetAction reads only its own query values', () {
+      expect(WidgetAction.parse('income'), WidgetAction.income);
+      expect(WidgetAction.parse('save-timer'), WidgetAction.saveTimer);
+      expect(WidgetAction.parse('saveTimer'), isNull);
+      expect(WidgetAction.parse(null), isNull);
+    });
+
+    test('signed in: Home with the action; otherwise the guard wins', () {
+      expect(AppRedirect()(signedIn, income), '/home?widget=income');
+      expect(AppRedirect()(const SignedOut(), income), Routes.login);
+      expect(AppRedirect()(needsOnboarding, stop), Routes.onboarding);
+      // Already mapped: left alone.
+      expect(AppRedirect()(signedIn, Uri.parse('/home?widget=income')), isNull);
+    });
+
+    test('is kept while restoring and opened afterwards', () {
+      final redirect = AppRedirect();
+      expect(redirect(const SessionRestoring(), stop), Routes.splash);
+      expect(
+        redirect(signedIn, Uri.parse(Routes.splash)),
+        '/home?widget=save-timer',
+      );
+      expect(redirect(signedIn, Uri.parse(Routes.splash)), Routes.home);
+    });
+  });
 }

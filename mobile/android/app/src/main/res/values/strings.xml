@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home-screen widget text. The app is Thai only (lib/l10n/app_th.arb); wording follows the
+     Home timer card there. -->
+<resources>
+    <string name="widget_label">เริ่มงาน RiderOS</string>
+    <string name="widget_description">เริ่มและหยุดจับเวลางานจากหน้าจอหลัก แล้วบันทึกรายได้ต่อ</string>
+    <string name="widget_signed_out_title">RiderOS</string>
+    <string name="widget_signed_out_body">เข้าสู่ระบบก่อน แล้วเริ่มงานจากตรงนี้ได้</string>
+    <string name="widget_idle_title">พร้อมออกวิ่งไหม?</string>
+    <string name="widget_idle_body">กดเริ่มตอนออกวิ่ง ไม่ต้องเปิดแอป</string>
+    <string name="widget_running_title">กำลังทำงาน</string>
+    <string name="widget_started_at">เริ่ม %1$s</string>
+    <string name="widget_stopped_title">หยุดแล้ว · ยังไม่ได้บันทึก</string>
+    <string name="widget_stopped_range">%1$s · %2$s–%3$s</string>
+    <string name="widget_start">▶ เริ่มงาน</string>
+    <string name="widget_stop">■ หยุด</string>
+    <string name="widget_save">บันทึกช่วงทำงาน</string>
+    <string name="widget_income">+ รายได้</string>
+    <string name="widget_hours">%1$d ชม.</string>
+    <string name="widget_minutes">%1$d นาที</string>
+    <string name="widget_hours_minutes">%1$d ชม. %2$d นาที</string>
+</resources>

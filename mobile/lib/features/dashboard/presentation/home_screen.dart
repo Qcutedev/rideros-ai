@@ -20,6 +20,7 @@ import '../../profit/presentation/profit_labels.dart';
 import '../../profit/presentation/profit_providers.dart';
 import '../../profit/presentation/widgets/pending_sync_banner.dart';
 import '../../profit/presentation/widgets/profit_metrics_view.dart';
+import 'widget_action_handler.dart';
 import 'widgets/daily_goal_panel.dart';
 import 'widgets/rider_banner.dart';
 import 'widgets/shift_timer_card.dart';
@@ -50,7 +51,10 @@ final homeSummaryProvider = FutureProvider.autoDispose<HomeSummary>((
 /// today's actual profit (hero) with the daily goal, this week, quick record
 /// shortcuts and the AI tools.
 class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({this.widgetAction, super.key});
+
+  /// What a tap on the Android home-screen widget asked for (`?widget=`).
+  final WidgetAction? widgetAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,55 +63,58 @@ class HomeScreen extends ConsumerWidget {
     final user = session is SignedIn ? session.user : null;
     final summary = ref.watch(homeSummaryProvider);
 
-    return Scaffold(
-      // Logout lives on the profile tab.
-      appBar: AppBar(
-        title: Row(
-          children: [
-            const AppLogoMark(size: 30),
-            const SizedBox(width: AppSpacing.sm + AppSpacing.xxs),
-            Text(l10n.appTitle),
+    return WidgetActionHandler(
+      action: widgetAction,
+      child: Scaffold(
+        // Logout lives on the profile tab.
+        appBar: AppBar(
+          title: Row(
+            children: [
+              const AppLogoMark(size: 30),
+              const SizedBox(width: AppSpacing.sm + AppSpacing.xxs),
+              Text(l10n.appTitle),
+            ],
+          ),
+          actions: [
+            if (user != null)
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.sm),
+                child: _ProfileAvatar(name: user.displayName),
+              ),
           ],
         ),
-        actions: [
-          if (user != null)
-            Padding(
-              padding: const EdgeInsets.only(right: AppSpacing.sm),
-              child: _ProfileAvatar(name: user.displayName),
-            ),
-        ],
-      ),
-      body: RefreshIndicator(
-        onRefresh: () {
-          unawaited(ref.read(pendingSyncProvider.notifier).flushIfWaiting());
-          return ref.refresh(homeSummaryProvider.future);
-        },
-        child: PageColumn(
-          child: ListView(
-            padding: AppSpacing.screen,
-            children: [
-              if (user != null) ...[
-                RevealIn(child: RiderGreetingBanner(name: user.displayName)),
+        body: RefreshIndicator(
+          onRefresh: () {
+            unawaited(ref.read(pendingSyncProvider.notifier).flushIfWaiting());
+            return ref.refresh(homeSummaryProvider.future);
+          },
+          child: PageColumn(
+            child: ListView(
+              padding: AppSpacing.screen,
+              children: [
+                if (user != null) ...[
+                  RevealIn(child: RiderGreetingBanner(name: user.displayName)),
+                  const SizedBox(height: AppSpacing.xl),
+                ],
+                const PendingSyncBanner(),
+                // Outside the summary: the timer works while figures load or fail.
+                const RevealIn(child: ShiftTimerCard()),
+                const SizedBox(height: AppSpacing.cardGap),
+                AsyncValueView(
+                  value: summary,
+                  onRetry: () => ref.invalidate(homeSummaryProvider),
+                  loading: const SummarySkeleton(),
+                  isEmpty: (s) => s.isEmpty,
+                  // The quick actions below stay visible in the empty state.
+                  empty: const RevealIn(child: _EmptyCard()),
+                  data: (s) => _Summaries(summary: s),
+                ),
                 const SizedBox(height: AppSpacing.xl),
+                const RevealIn(index: 2, child: _QuickActions()),
+                const SizedBox(height: AppSpacing.xl),
+                const RevealIn(index: 3, child: _PlanShift()),
               ],
-              const PendingSyncBanner(),
-              // Outside the summary: the timer works while figures load or fail.
-              const RevealIn(child: ShiftTimerCard()),
-              const SizedBox(height: AppSpacing.cardGap),
-              AsyncValueView(
-                value: summary,
-                onRetry: () => ref.invalidate(homeSummaryProvider),
-                loading: const SummarySkeleton(),
-                isEmpty: (s) => s.isEmpty,
-                // The quick actions below stay visible in the empty state.
-                empty: const RevealIn(child: _EmptyCard()),
-                data: (s) => _Summaries(summary: s),
-              ),
-              const SizedBox(height: AppSpacing.xl),
-              const RevealIn(index: 2, child: _QuickActions()),
-              const SizedBox(height: AppSpacing.xl),
-              const RevealIn(index: 3, child: _PlanShift()),
-            ],
+            ),
           ),
         ),
       ),

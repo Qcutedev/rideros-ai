@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/auth/domain/session_state.dart';
 import '../features/auth/presentation/session_controller.dart';
+import '../features/dashboard/presentation/home_widget_sync.dart';
 import '../features/profit/presentation/pending_sync_controller.dart';
+import '../features/profit/presentation/shift_timer_controller.dart';
 import '../l10n/app_localizations.dart';
 import 'intro/brand_intro.dart';
 import 'router.dart';
@@ -17,9 +21,13 @@ class RiderOsApp extends ConsumerStatefulWidget {
 }
 
 class _RiderOsAppState extends ConsumerState<RiderOsApp> {
-  /// Back in the foreground: the connection may be back too.
+  /// Back in the foreground: the connection may be back too, and the
+  /// home-screen widget may have started or stopped the timer meanwhile.
   late final _lifecycle = AppLifecycleListener(
-    onResume: () => ref.read(pendingSyncProvider.notifier).flushIfWaiting(),
+    onResume: () {
+      ref.read(pendingSyncProvider.notifier).flushIfWaiting();
+      unawaited(ref.read(shiftTimerProvider.notifier).reload());
+    },
   );
 
   @override
@@ -43,6 +51,8 @@ class _RiderOsAppState extends ConsumerState<RiderOsApp> {
     // Keeps the offline queue alive for the whole app, so it sends on start,
     // on resume and on its retry timer whatever screen is open.
     ref.listen(pendingSyncProvider, (_, _) {});
+    // Keeps the Android home-screen widget on the signed-in rider.
+    ref.listen(homeWidgetSyncProvider, (_, _) {});
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,

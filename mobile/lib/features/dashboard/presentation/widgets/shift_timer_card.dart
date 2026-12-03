@@ -39,67 +39,8 @@ class _ShiftTimerCardState extends ConsumerState<ShiftTimerCard> {
     if (stopped != null && mounted) await _save(stopped);
   }
 
-  /// Opens the work session form for a stopped timer, after the checks the form
-  /// cannot make on its own (under a minute, over 24 hours).
-  Future<void> _save(TimerStopped stopped) async {
-    final l10n = AppLocalizations.of(context);
-    final draft = stopped.draft;
-    if (draft.tooShort) {
-      final discard = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(l10n.timerTooShortTitle),
-          content: Text(l10n.timerTooShortMessage),
-          actions: [
-            TextButton(
-              key: const Key('timer.shortDiscard'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.timerDiscard),
-            ),
-            FilledButton(
-              key: const Key('timer.shortResume'),
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.timerResume),
-            ),
-          ],
-        ),
-      );
-      if (discard == true) await _timer.reset();
-      if (discard == false) await _timer.resume();
-      return;
-    }
-    if (draft.tooLong) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.history_toggle_off_rounded),
-          title: Text(l10n.timerTooLongTitle),
-          content: Text(
-            l10n.timerTooLongMessage(durationLabel(l10n, draft.length)),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.commonCancel),
-            ),
-            FilledButton(
-              key: const Key('timer.longContinue'),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.timerTooLongContinue),
-            ),
-          ],
-        ),
-      );
-      if (proceed != true || !mounted) return;
-    }
-    final saved = await context.push<WorkSession>(
-      Routes.workSessionNew,
-      extra: draft,
-    );
-    if (saved == null) return;
-    await _timer.reset();
-    if (mounted) await context.push(Routes.incomeNew, extra: saved);
-  }
+  Future<void> _save(TimerStopped stopped) =>
+      saveStoppedTimer(context, ref, stopped);
 
   Future<void> _discard() async {
     final l10n = AppLocalizations.of(context);
@@ -340,6 +281,75 @@ class _ElapsedState extends ConsumerState<_Elapsed> {
       ),
     );
   }
+}
+
+/// Opens the work session form for a stopped timer, after the checks the form
+/// cannot make on its own (under a minute, over 24 hours). Once the session is
+/// saved the timer clears and the income form opens for it (skippable). Used by
+/// the Home card and by the home-screen widget's stop.
+Future<void> saveStoppedTimer(
+  BuildContext context,
+  WidgetRef ref,
+  TimerStopped stopped,
+) async {
+  final timer = ref.read(shiftTimerProvider.notifier);
+  final l10n = AppLocalizations.of(context);
+  final draft = stopped.draft;
+  if (draft.tooShort) {
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.timerTooShortTitle),
+        content: Text(l10n.timerTooShortMessage),
+        actions: [
+          TextButton(
+            key: const Key('timer.shortDiscard'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.timerDiscard),
+          ),
+          FilledButton(
+            key: const Key('timer.shortResume'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.timerResume),
+          ),
+        ],
+      ),
+    );
+    if (discard == true) await timer.reset();
+    if (discard == false) await timer.resume();
+    return;
+  }
+  if (draft.tooLong) {
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(Icons.history_toggle_off_rounded),
+        title: Text(l10n.timerTooLongTitle),
+        content: Text(
+          l10n.timerTooLongMessage(durationLabel(l10n, draft.length)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.commonCancel),
+          ),
+          FilledButton(
+            key: const Key('timer.longContinue'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.timerTooLongContinue),
+          ),
+        ],
+      ),
+    );
+    if (proceed != true || !context.mounted) return;
+  }
+  final saved = await context.push<WorkSession>(
+    Routes.workSessionNew,
+    extra: draft,
+  );
+  if (saved == null) return;
+  await timer.reset();
+  if (context.mounted) await context.push(Routes.incomeNew, extra: saved);
 }
 
 /// `4:05:09` → `04:05:09`; hours keep counting past 24.

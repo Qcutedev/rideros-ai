@@ -124,6 +124,29 @@ test/
   "รอส่ง N รายการ · ตัวเลขยังไม่รวมรายการเหล่านี้". Logout keeps the queue for the next login of the same account
   and warns first; deleting the account drops it. Edits and deletes still need a connection.
 
+## Home-screen widget (Android)
+
+- `android/app/src/main/kotlin/.../widget/`: a 4×2 RemoteViews widget (`ShiftWidgetProvider`) with four faces:
+  signed out ("เข้าสู่ระบบก่อน"), idle, running (a `Chronometer` the system ticks with the app closed) and
+  stopped but not saved. No `home_widget` package: a `rideros/widget` MethodChannel in `MainActivity` and
+  `lib/core/platform/widget_storage.dart` are the whole bridge.
+- The Home timer has one store on Android: the native SharedPreferences file `rideros_widget`, key
+  `shift_timer.<userId>`, text `"<start>|<stop>"` in UTC ISO-8601 (`WidgetShiftTimerStore`). A timer kept by an
+  older version in `shared_preferences` moves there on first read. Other platforms keep `shared_preferences`.
+- The app writes `widget.user_id` once signed in with a rider profile and removes it on logout, before
+  onboarding and on account deletion (`homeWidgetSyncProvider`). While the session is being restored the widget
+  keeps what it had.
+- "▶ เริ่มงาน" is a non-exported `BroadcastReceiver`: it starts the timer at the tap without opening the app.
+  "■ หยุด" stops the timer in `MainActivity` at the tap, then opens the app; "บันทึกช่วงทำงาน" and "+ รายได้"
+  only open it. The links (`rideros://widget/stop|save-timer|income`) are explicit intents with no
+  intent-filter, mapped by `widgetLinkLocation` to `/home?widget=<action>`; Home runs the action once
+  (`WidgetActionHandler`): the same save flow as the Home card (session form, then the income form), or the
+  income form over Home. Signed out, a link goes to login and is dropped. A link that arrives before the router
+  exists is kept by `EarlyLinkCatcher` (`lib/app/early_links.dart`).
+- Back in the foreground the app reloads the timer, since the widget may have changed it.
+- Kotlin logic (timer text, `Chronometer` base) has JVM tests: `cd android; .\gradlew.bat :app:testDebugUnitTest`
+  (run by `scripts/regression.ps1`, not by CI).
+
 ## Session and tokens
 
 - Access token (15 min) in memory only; refresh token (30 days, rotated) in Android Keystore-backed secure

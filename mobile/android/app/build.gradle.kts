@@ -71,3 +71,8 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // JVM tests of the home-screen widget's pure Kotlin (src/test): .\gradlew.bat :app:testDebugUnitTest
+    testImplementation("junit:junit:4.13.2")
+}
