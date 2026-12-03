@@ -16,6 +16,7 @@ import '../domain/profit_period.dart';
 import '../domain/profit_records.dart';
 import '../domain/profit_repositories.dart';
 import '../domain/profit_summary.dart';
+import '../domain/weekly_change.dart';
 import '../domain/work_patterns.dart';
 import 'pending_sync_controller.dart';
 
@@ -121,6 +122,14 @@ final workPatternsProvider = FutureProvider.autoDispose<WorkPatterns>((ref) {
 final profitHeatmapProvider = FutureProvider.autoDispose<ProfitHeatmap>((ref) {
   ref.watch(profitDataRevisionProvider);
   return ref.watch(profitRepositoryProvider).heatmap();
+});
+
+/// The week on screen against the same days of the week before. Watched only
+/// in the week view; reloads after every record change, own error state.
+final weeklyChangeProvider = FutureProvider.autoDispose<WeeklyChange>((ref) {
+  ref.watch(profitDataRevisionProvider);
+  final anchor = ref.watch(profitViewProvider.select((v) => v.anchor));
+  return ref.watch(profitRepositoryProvider).weeklyChange(date: anchor);
 });
 
 // ---- record lists (cursor pagination) ----

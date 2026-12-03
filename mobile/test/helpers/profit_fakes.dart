@@ -14,6 +14,7 @@ import 'package:rideros_ai/features/profit/domain/profit_records.dart';
 import 'package:rideros_ai/features/profit/domain/profit_repositories.dart';
 import 'package:rideros_ai/features/profit/domain/profit_summary.dart';
 import 'package:rideros_ai/features/profit/domain/shift_timer.dart';
+import 'package:rideros_ai/features/profit/domain/weekly_change.dart';
 import 'package:rideros_ai/features/profit/domain/work_patterns.dart';
 import 'package:rideros_ai/features/vehicle/domain/vehicle_repository.dart';
 import 'package:rideros_ai/features/vehicle/domain/vehicle_summary.dart';
@@ -51,6 +52,70 @@ ProfitMetrics metrics({
     workSessionCount: sessionCount,
   );
 }
+
+/// `GET /profit/weekly-change` result for tests: the week of [testNow] (Mon 9 –
+/// Tue 10 Nov 2026, running) against Mon 2 – Tue 3 Nov. Without [components]
+/// nothing is explained (both weeks empty).
+WeeklyChange weeklyResult({
+  WeeklyChangeStatus? status,
+  MissingWeek? missing,
+  List<ChangeComponent> components = const [],
+  String change = '0.00',
+  ProfitMetrics? current,
+  ProfitMetrics? previous,
+  bool partialWeek = true,
+  bool noWorkingHours = false,
+  List<SessionWithoutIncome> sessions = const [],
+  int? sessionCount,
+  List<DateTime> untimedDates = const [],
+  int? untimedCount,
+}) {
+  final ok =
+      status ??
+      (components.isEmpty && !noWorkingHours
+          ? WeeklyChangeStatus.insufficientData
+          : WeeklyChangeStatus.ok);
+  final last = partialWeek
+      ? DateTime.utc(2026, 11, 10)
+      : DateTime.utc(2026, 11, 15);
+  return WeeklyChange(
+    status: ok,
+    missing: ok == WeeklyChangeStatus.ok ? null : (missing ?? MissingWeek.both),
+    noWorkingHours: noWorkingHours,
+    partialWeek: partialWeek,
+    current: WeekFigures(
+      startDate: DateTime.utc(2026, 11, 9),
+      endDate: last,
+      metrics: current ?? metrics(),
+    ),
+    previous: WeekFigures(
+      startDate: DateTime.utc(2026, 11, 2),
+      endDate: last.subtract(const Duration(days: 7)),
+      metrics: previous ?? metrics(),
+    ),
+    netProfitChange: d(change),
+    components: components,
+    sessionsWithoutIncomeCount: sessionCount ?? sessions.length,
+    sessionsWithoutIncome: sessions,
+    incomeWithoutHoursCount: untimedCount ?? untimedDates.length,
+    incomeWithoutHoursDates: untimedDates,
+    currency: 'THB',
+  );
+}
+
+ChangeComponent changeLine(
+  ChangeKind kind,
+  String effect, {
+  String? previous,
+  String? current,
+  ExpenseCategory? category,
+}) => ChangeComponent(
+  kind: kind,
+  effect: d(effect),
+  category: category,
+  previous: previous == null ? null : d(previous),
+  current: current == null ? null : d(current),
+);
 
 /// `GET /profit/patterns` result for tests (window: 180 days ending [testNow]).
 WorkPatterns workPatterns({
@@ -169,6 +234,8 @@ class FakeProfitRepository implements ProfitRepository {
   Object? patternsError;
   ProfitHeatmap heatmapResult = profitHeatmap();
   Object? heatmapError;
+  WeeklyChange weeklyChangeResult = weeklyResult();
+  Object? weeklyChangeError;
   Completer<void>? gate;
   final calls = <String>[];
 
@@ -258,6 +325,14 @@ class FakeProfitRepository implements ProfitRepository {
     await gate?.future;
     if (patternsError != null) throw patternsError!;
     return patternsResult;
+  }
+
+  @override
+  Future<WeeklyChange> weeklyChange({DateTime? date}) async {
+    calls.add('weekly:${date == null ? '-' : formatIsoDate(date)}');
+    await gate?.future;
+    if (weeklyChangeError != null) throw weeklyChangeError!;
+    return weeklyChangeResult;
   }
 
   @override

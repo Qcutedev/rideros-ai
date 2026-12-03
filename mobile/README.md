@@ -106,6 +106,10 @@ test/
   An end at or before the start is the next day; equal times are rejected.
 - Income may link to a work session that started on the same date; a linked record sends `working_hours: null`
   (the backend counts the session's hours instead).
+- Week view only: the "เทียบกับสัปดาห์ก่อน" card (`weeklyChangeProvider`, `GET /profit/weekly-change` for the week
+  on screen) shows the server's split of the change and the gaps. "เพิ่มรายได้" lists the sessions without income;
+  a tap opens `/income/new?session=<id>`, which loads the session and starts the form linked to it (no skip
+  button, unlike the form right after the timer).
 
 ## Vehicle cost ("รถของฉัน")
 

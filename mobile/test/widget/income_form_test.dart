@@ -205,6 +205,53 @@ void main() {
       expect(find.text('route:${Routes.home}'), findsOneWidget);
     });
 
+    testWidgets('a session without income from the weekly card: loaded, '
+        'linked, no skip', (tester) async {
+      await pushScreen(
+        tester,
+        pattern: Routes.incomeNew,
+        location: Routes.incomeForSession(session.id),
+        screen: IncomeFormScreen(forSessionId: session.id),
+        overrides: fakeRepositories(FakeAuthRepository(), null, profit),
+      );
+      expect(profit.sessions.calls, contains('get:${session.id}'));
+      expect(
+        find.text(
+          t.incomeForMissingSession(
+            '9 พ.ย. 2026',
+            '20:00 – ${t.sessionEndsNextDay('01:30')}',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('income.forSession')), findsNothing);
+      expect(find.byKey(const Key('income.skip')), findsNothing);
+      await enter(tester, 'income.amount', '650');
+      await submit(tester);
+      final input = profit.income.lastInput!;
+      expect(input.workSessionId, session.id);
+      expect(input.occurredOn, DateTime.utc(2026, 11, 9));
+    });
+
+    testWidgets('a session that cannot be loaded offers a retry', (
+      tester,
+    ) async {
+      profit.sessions.getError = const NetworkFailure();
+      await pushScreen(
+        tester,
+        pattern: Routes.incomeNew,
+        location: Routes.incomeForSession(session.id),
+        screen: IncomeFormScreen(forSessionId: session.id),
+        overrides: fakeRepositories(FakeAuthRepository(), null, profit),
+      );
+      expect(find.text(t.incomeAdd), findsOneWidget);
+      expect(find.byKey(const Key('income.amount')), findsNothing);
+      profit.sessions.getError = null;
+      await tester.tap(find.text(t.commonRetry));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('income.forMissingSession')), findsOneWidget);
+    });
+
     testWidgets('no skip button on a plain new income', (tester) async {
       await openNew(tester);
       expect(find.byKey(const Key('income.skip')), findsNothing);

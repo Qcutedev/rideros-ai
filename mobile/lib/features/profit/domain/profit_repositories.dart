@@ -2,6 +2,7 @@ import '../../../core/network/paged_result.dart';
 import 'profit_heatmap.dart';
 import 'profit_records.dart';
 import 'profit_summary.dart';
+import 'weekly_change.dart';
 import 'work_patterns.dart';
 
 /// CRUD of one TrueProfit record type (`/income`, `/expenses`, `/work-sessions`).
@@ -37,6 +38,10 @@ abstract interface class ProfitRepository {
     DateTime? from,
     DateTime? to,
   });
+
+  /// The week that contains [date] (default: this week) against the same days
+  /// of the week before.
+  Future<WeeklyChange> weeklyChange({DateTime? date});
 
   /// K-Means groups of the work sessions of the last 180 days.
   Future<WorkPatterns> patterns();

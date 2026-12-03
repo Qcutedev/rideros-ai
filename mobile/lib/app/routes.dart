@@ -56,6 +56,10 @@ abstract final class Routes {
   static const pendingRecords = '/pending-records';
 
   static String incomeEdit(String id) => '/income/$id';
+
+  /// New income linked to the saved work session [sessionId].
+  static String incomeForSession(String sessionId) =>
+      Uri(path: incomeNew, queryParameters: {'session': sessionId}).toString();
   static String expenseEdit(String id) => '/expenses/$id';
   static String workSessionEdit(String id) => '/work-sessions/$id';
   static String recordsTab(RecordsTab tab) => '$records?tab=${tab.name}';

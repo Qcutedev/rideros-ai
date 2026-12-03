@@ -49,16 +49,17 @@ cd "C:\dev\RiderOS AI"
 - ไม่รวม Generated code (json_serializable, freezed, gen-l10n) เพราะไม่ได้เขียนเอง
 - ขึ้น Gate ได้เมื่อ Coverage สูงขึ้น · ห้ามลด Gate เพื่อให้ผ่าน
 
-### 1.3 ผลล่าสุด (2026-12-03, Windows 11 · Docker Desktop จำกัด WSL 4 GB ด้วย `.wslconfig` · Branch `feat/vehicle-cost` จาก `aaa9e6b`)
+### 1.3 ผลล่าสุด (2026-12-03, Windows 11 · Docker Desktop จำกัด WSL 4 GB ด้วย `.wslconfig` · Branch `feat/weekly-change` จาก `2790a9d`)
 
 | ชุด | ผล | เวลา |
 |---|---|---|
-| Backend | ruff สะอาด (100 ไฟล์) · **450 passed** · Coverage 98.84% (Gate 96%) | ~87 s |
-| Mobile | `flutter analyze` No issues · `dart format` 184 ไฟล์ไม่เปลี่ยน · **553 passed** · Coverage 97.20% (7,013/7,215, Gate 94.7%) | ~90 s |
-| Android widget (Kotlin) | `gradlew :app:testDebugUnitTest` · **7 passed** (JUnit บน JVM · ไม่อยู่ใน CI) | ~88 s |
-| รวม | **REGRESSION PASSED: 9 step(s)** · 1,010 Tests | ~5 นาที |
+| Backend | ruff สะอาด (103 ไฟล์) · **474 passed** · Coverage 99.01% (Gate 96%) | ~102 s |
+| Mobile | `flutter analyze` No issues · `dart format` 187 ไฟล์ไม่เปลี่ยน · **570 passed** · Coverage 97.32% (7,257/7,457, Gate 94.7%) | ~80 s |
+| Android widget (Kotlin) | `gradlew :app:testDebugUnitTest` · **7 passed** (JUnit บน JVM · ไม่อยู่ใน CI) | ~82 s |
+| รวม | **REGRESSION PASSED: 9 step(s)** · 1,051 Tests | ~5 นาที |
 
-- Backend +48 และ Mobile +30 จากต้นทุนรถ PR 3a: ปริมาณ/เลขไมล์ของค่าน้ำมัน + `/vehicle/summary` + หน้า "รถของฉัน" (HANDOFF §4.25)
+- Backend +24 และ Mobile +17 จากการ์ด "เทียบกับสัปดาห์ก่อน" (`/profit/weekly-change`, ฟอร์มรายได้ที่ผูกช่วงทำงานจากคำเตือน) (HANDOFF §4.27)
+- รอบก่อน (2026-12-03, Branch `feat/vehicle-cost`): Backend 450 (Coverage 98.84%) · Mobile 553 (Coverage 97.20%, 7,013/7,215) · Kotlin 7 · รวม 1,010 · Backend +48 และ Mobile +30 จากต้นทุนรถ PR 3a (HANDOFF §4.25)
 - รอบก่อน (2026-12-03, Branch `feat/home-widget`): Backend 402 · Mobile 523 (Coverage 97.11%, 6,716/6,916) · Kotlin 7 · 9 ขั้น ~5 นาที · Mobile +32 และชุด Kotlin ใหม่จาก Android home-screen widget (HANDOFF §4.24)
 - รอบก่อน (2026-11-19, Branch `feat/offline-queue`): Backend 402 · Mobile 491 (Coverage 97.08%, 6,618/6,817) · 8 ขั้น ~4 นาที · Test ลดลงจากรอบก่อนนั้นเพราะเอา RoadContext ออก และไม่มีชุด ML/CV แล้ว (HANDOFF §4.21)
 - รอบก่อน (2026-11-18, Branch `feat/timer-income-chain`): Backend 463 · ML 134 · CV 38 · Mobile 526 (Coverage 96.86%, 7,339/7,577) · 14 ขั้น ~8 นาที · Mobile +4 จากตัวจับเวลา → ฟอร์มรายได้ (HANDOFF §4.20 PR 2)
@@ -80,9 +81,9 @@ cd "C:\dev\RiderOS AI"
 | กลุ่ม | ไฟล์ | ตรวจอะไร |
 |---|---|---|
 | Unit | `unit/test_config.py`, `test_security.py` | Settings, Argon2id, JWT |
-| Unit | `unit/test_profit_calculator.py`, `test_shift_estimator.py`, `test_work_patterns.py`, `test_trend_analysis.py`, `test_profit_heatmap.py`, `test_vehicle_calculator.py` | สูตร TrueProfit, Shift estimator, K-Means work patterns (ข้อมูลสังเคราะห์: 2 กลุ่มชัด → เจอ 2, สุ่ม → ไม่ชัดเจน), Trend, Heatmap, ค่ารถต่อกม. (ด่าน 4 ครั้ง/200 กม., การเติมที่ไม่มีเลขไมล์, หน่วยตามประเภทรถ) |
+| Unit | `unit/test_profit_calculator.py`, `test_shift_estimator.py`, `test_work_patterns.py`, `test_trend_analysis.py`, `test_profit_heatmap.py`, `test_vehicle_calculator.py`, `test_weekly_change.py` | สูตร TrueProfit, Shift estimator, K-Means work patterns (ข้อมูลสังเคราะห์: 2 กลุ่มชัด → เจอ 2, สุ่ม → ไม่ชัดเจน), Trend, Heatmap, ค่ารถต่อกม. (ด่าน 4 ครั้ง/200 กม., การเติมที่ไม่มีเลขไมล์, หน่วยตามประเภทรถ), เทียบสัปดาห์ (ช่วงวันที่ของสัปดาห์ที่ยังไม่จบ, ผลรวมเท่าผลต่างพอดี, สัปดาห์ไม่มีชั่วโมง/ไม่มีบันทึก, คำเตือนข้อมูลไม่ครบ) |
 | API | `test_auth.py`, `test_tokens.py`, `test_password_reset.py`, `test_profile.py` | Register/Login/Refresh rotation/Logout/Reset/ลบบัญชี |
-| API | `test_trueprofit_crud.py`, `test_profit_reports.py`, `test_profit_patterns.py`, `test_profit_heatmap.py`, `test_shifts.py`, `test_vehicle.py` | CRUD + Summary + Patterns + Heatmap + Scenario + ปริมาณ/เลขไมล์ของค่าน้ำมัน (เฉพาะ fuel, ลำดับเลขไมล์, CHECK ใน DB) + `/vehicle/summary` |
+| API | `test_trueprofit_crud.py`, `test_profit_reports.py`, `test_profit_patterns.py`, `test_profit_heatmap.py`, `test_profit_weekly_change.py`, `test_shifts.py`, `test_vehicle.py` | CRUD + Summary + Patterns + Heatmap + เทียบสัปดาห์ (ตรงกับ `/profit/summary`, คำเตือน, จำกัด 20 ช่วง, ข้าม User) + Scenario + ปริมาณ/เลขไมล์ของค่าน้ำมัน (เฉพาะ fuel, ลำดับเลขไมล์, CHECK ใน DB) + `/vehicle/summary` |
 | ความปลอดภัย | `test_cross_user.py` | ผู้ใช้ A อ่าน/แก้/ลบข้อมูลของ B ไม่ได้ทุก Endpoint |
 | ความปลอดภัย | `test_security_audit.py` | Inventory ทุก Route (Public/ต้อง Login) + 401 · Body limit (JSON และ Multipart ใช้เพดานเดียว) · Log ไม่มี Password/Token |
 | ความปลอดภัย | `test_rate_limits.py` | Register/Login/Forgot/Token เสีย ต่อ IP (Login ต่ออีเมลด้วย) · ค่าเริ่มต้นต่อ User · `/health` ไม่ถูกจำกัด |

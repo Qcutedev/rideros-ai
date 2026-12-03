@@ -1280,6 +1280,138 @@ abstract class AppLocalizations {
   /// **'ไม่ได้นับ: รายได้ {income} รายการ · ค่าใช้จ่าย {expenses} รายการ · ช่วงทำงานที่ไม่มีรายได้ {sessions} ช่วง'**
   String profitHeatmapExcluded(int income, int expenses, int sessions);
 
+  /// No description provided for @weeklyChangeTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เทียบกับสัปดาห์ก่อน'**
+  String get weeklyChangeTitle;
+
+  /// No description provided for @weeklyChangeAgainst.
+  ///
+  /// In th, this message translates to:
+  /// **'เทียบกับ {range}'**
+  String weeklyChangeAgainst(String range);
+
+  /// No description provided for @weeklyChangeAgainstPartial.
+  ///
+  /// In th, this message translates to:
+  /// **'ถึงวันนี้ เทียบกับวันเดียวกันของสัปดาห์ก่อน ({range}) · วันนี้ยังไม่จบ'**
+  String weeklyChangeAgainstPartial(String range);
+
+  /// No description provided for @weeklyChangeUp.
+  ///
+  /// In th, this message translates to:
+  /// **'กำไรเพิ่ม {amount}'**
+  String weeklyChangeUp(String amount);
+
+  /// No description provided for @weeklyChangeDown.
+  ///
+  /// In th, this message translates to:
+  /// **'กำไรลด {amount}'**
+  String weeklyChangeDown(String amount);
+
+  /// No description provided for @weeklyChangeSame.
+  ///
+  /// In th, this message translates to:
+  /// **'กำไรเท่าเดิม'**
+  String get weeklyChangeSame;
+
+  /// No description provided for @weeklyChangeFromTo.
+  ///
+  /// In th, this message translates to:
+  /// **'{from} → {to}'**
+  String weeklyChangeFromTo(String from, String to);
+
+  /// No description provided for @weeklyChangeHours.
+  ///
+  /// In th, this message translates to:
+  /// **'ชั่วโมงทำงาน'**
+  String get weeklyChangeHours;
+
+  /// No description provided for @weeklyChangeHoursDetail.
+  ///
+  /// In th, this message translates to:
+  /// **'{from} → {to} ชม.'**
+  String weeklyChangeHoursDetail(String from, String to);
+
+  /// No description provided for @weeklyChangeRevenuePerHour.
+  ///
+  /// In th, this message translates to:
+  /// **'รายได้ต่อชั่วโมง'**
+  String get weeklyChangeRevenuePerHour;
+
+  /// No description provided for @weeklyChangeRevenue.
+  ///
+  /// In th, this message translates to:
+  /// **'รายได้รวม'**
+  String get weeklyChangeRevenue;
+
+  /// No description provided for @weeklyChangeExpense.
+  ///
+  /// In th, this message translates to:
+  /// **'ค่าใช้จ่ายหมวด{category}'**
+  String weeklyChangeExpense(String category);
+
+  /// No description provided for @weeklyChangeNoHoursNote.
+  ///
+  /// In th, this message translates to:
+  /// **'มีสัปดาห์ที่บันทึกรายได้แต่ไม่มีชั่วโมงทำงาน จึงแยกไม่ได้ว่ารายได้เปลี่ยนเพราะชั่วโมงหรือเพราะรายได้ต่อชั่วโมง'**
+  String get weeklyChangeNoHoursNote;
+
+  /// No description provided for @weeklyChangeMissingPrevious.
+  ///
+  /// In th, this message translates to:
+  /// **'สัปดาห์ก่อนไม่มีบันทึกในช่วงนี้ จึงยังเทียบไม่ได้'**
+  String get weeklyChangeMissingPrevious;
+
+  /// No description provided for @weeklyChangeMissingCurrent.
+  ///
+  /// In th, this message translates to:
+  /// **'สัปดาห์นี้ยังไม่มีบันทึก จึงยังเทียบไม่ได้'**
+  String get weeklyChangeMissingCurrent;
+
+  /// No description provided for @weeklyChangeMissingBoth.
+  ///
+  /// In th, this message translates to:
+  /// **'ทั้งสองช่วงไม่มีบันทึก จึงยังเทียบไม่ได้'**
+  String get weeklyChangeMissingBoth;
+
+  /// No description provided for @weeklyChangeUnpaidSessions.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่วงทำงาน {count} ช่วงยังไม่มีรายได้ · ตัวเลขอาจต่ำกว่าจริง'**
+  String weeklyChangeUnpaidSessions(int count);
+
+  /// No description provided for @weeklyChangeAddIncome.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรายได้'**
+  String get weeklyChangeAddIncome;
+
+  /// No description provided for @weeklyChangeUntimedIncome.
+  ///
+  /// In th, this message translates to:
+  /// **'รายได้ {count} รายการ ({dates}) ไม่มีชั่วโมงทำงาน · รายได้ต่อชั่วโมงอาจสูงกว่าจริง'**
+  String weeklyChangeUntimedIncome(int count, String dates);
+
+  /// No description provided for @weeklyChangeSheetTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ช่วงทำงานที่ยังไม่มีรายได้'**
+  String get weeklyChangeSheetTitle;
+
+  /// No description provided for @weeklyChangeSheetHint.
+  ///
+  /// In th, this message translates to:
+  /// **'แตะช่วงทำงานเพื่อใส่รายได้ของช่วงนั้น'**
+  String get weeklyChangeSheetHint;
+
+  /// No description provided for @weeklyChangeSheetMore.
+  ///
+  /// In th, this message translates to:
+  /// **'แสดง {shown} ช่วงล่าสุดจากทั้งหมด {count} ช่วง'**
+  String weeklyChangeSheetMore(int shown, int count);
+
   /// No description provided for @recordsTitle.
   ///
   /// In th, this message translates to:
@@ -1525,6 +1657,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'บันทึกช่วงทำงาน {range} แล้ว ใส่รายได้ของช่วงนี้ต่อได้เลย หรือข้ามไปก่อนแล้วค่อยใส่ทีหลัง'**
   String incomeForSession(String range);
+
+  /// No description provided for @incomeForMissingSession.
+  ///
+  /// In th, this message translates to:
+  /// **'ใส่รายได้ของช่วงทำงาน {date} {range}'**
+  String incomeForMissingSession(String date, String range);
 
   /// No description provided for @incomeEditTitle.
   ///

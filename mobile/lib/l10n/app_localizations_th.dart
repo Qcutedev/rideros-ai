@@ -728,6 +728,96 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get weeklyChangeTitle => 'เทียบกับสัปดาห์ก่อน';
+
+  @override
+  String weeklyChangeAgainst(String range) {
+    return 'เทียบกับ $range';
+  }
+
+  @override
+  String weeklyChangeAgainstPartial(String range) {
+    return 'ถึงวันนี้ เทียบกับวันเดียวกันของสัปดาห์ก่อน ($range) · วันนี้ยังไม่จบ';
+  }
+
+  @override
+  String weeklyChangeUp(String amount) {
+    return 'กำไรเพิ่ม $amount';
+  }
+
+  @override
+  String weeklyChangeDown(String amount) {
+    return 'กำไรลด $amount';
+  }
+
+  @override
+  String get weeklyChangeSame => 'กำไรเท่าเดิม';
+
+  @override
+  String weeklyChangeFromTo(String from, String to) {
+    return '$from → $to';
+  }
+
+  @override
+  String get weeklyChangeHours => 'ชั่วโมงทำงาน';
+
+  @override
+  String weeklyChangeHoursDetail(String from, String to) {
+    return '$from → $to ชม.';
+  }
+
+  @override
+  String get weeklyChangeRevenuePerHour => 'รายได้ต่อชั่วโมง';
+
+  @override
+  String get weeklyChangeRevenue => 'รายได้รวม';
+
+  @override
+  String weeklyChangeExpense(String category) {
+    return 'ค่าใช้จ่ายหมวด$category';
+  }
+
+  @override
+  String get weeklyChangeNoHoursNote =>
+      'มีสัปดาห์ที่บันทึกรายได้แต่ไม่มีชั่วโมงทำงาน จึงแยกไม่ได้ว่ารายได้เปลี่ยนเพราะชั่วโมงหรือเพราะรายได้ต่อชั่วโมง';
+
+  @override
+  String get weeklyChangeMissingPrevious =>
+      'สัปดาห์ก่อนไม่มีบันทึกในช่วงนี้ จึงยังเทียบไม่ได้';
+
+  @override
+  String get weeklyChangeMissingCurrent =>
+      'สัปดาห์นี้ยังไม่มีบันทึก จึงยังเทียบไม่ได้';
+
+  @override
+  String get weeklyChangeMissingBoth =>
+      'ทั้งสองช่วงไม่มีบันทึก จึงยังเทียบไม่ได้';
+
+  @override
+  String weeklyChangeUnpaidSessions(int count) {
+    return 'ช่วงทำงาน $count ช่วงยังไม่มีรายได้ · ตัวเลขอาจต่ำกว่าจริง';
+  }
+
+  @override
+  String get weeklyChangeAddIncome => 'เพิ่มรายได้';
+
+  @override
+  String weeklyChangeUntimedIncome(int count, String dates) {
+    return 'รายได้ $count รายการ ($dates) ไม่มีชั่วโมงทำงาน · รายได้ต่อชั่วโมงอาจสูงกว่าจริง';
+  }
+
+  @override
+  String get weeklyChangeSheetTitle => 'ช่วงทำงานที่ยังไม่มีรายได้';
+
+  @override
+  String get weeklyChangeSheetHint => 'แตะช่วงทำงานเพื่อใส่รายได้ของช่วงนั้น';
+
+  @override
+  String weeklyChangeSheetMore(int shown, int count) {
+    return 'แสดง $shown ช่วงล่าสุดจากทั้งหมด $count ช่วง';
+  }
+
+  @override
   String get recordsTitle => 'รายการทั้งหมด';
 
   @override
@@ -875,6 +965,11 @@ class AppLocalizationsTh extends AppLocalizations {
   @override
   String incomeForSession(String range) {
     return 'บันทึกช่วงทำงาน $range แล้ว ใส่รายได้ของช่วงนี้ต่อได้เลย หรือข้ามไปก่อนแล้วค่อยใส่ทีหลัง';
+  }
+
+  @override
+  String incomeForMissingSession(String date, String range) {
+    return 'ใส่รายได้ของช่วงทำงาน $date $range';
   }
 
   @override

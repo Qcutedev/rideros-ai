@@ -263,8 +263,11 @@ List<GoRoute> formRoutes(GlobalKey<NavigatorState> root) => [
     parentNavigatorKey: root,
     path: Routes.incomeNew,
     // `extra`: the work session the Home timer just saved (in-app only).
-    builder: (context, state) =>
-        IncomeFormScreen(forSession: state.extra as WorkSession?),
+    // `?session=`: a saved session without income (weekly-change card).
+    builder: (context, state) => IncomeFormScreen(
+      forSession: state.extra as WorkSession?,
+      forSessionId: state.uri.queryParameters['session'],
+    ),
   ),
   GoRoute(
     parentNavigatorKey: root,

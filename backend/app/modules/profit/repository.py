@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.profit.heatmap import UnlinkedDay
 from app.modules.profit.models import ExpenseRecord, IncomeRecord, WorkSession
 from app.modules.profit.patterns import SessionRow
+from app.modules.profit.weekly_change import SessionFlag
 
 type Owned = WorkSession | IncomeRecord | ExpenseRecord
 type RecordCursor = tuple[date, datetime, uuid.UUID]  # (occurred_on, created_at, id), newest first
@@ -199,6 +200,32 @@ async def expenses_by_day(
         .group_by(ExpenseRecord.occurred_on)
     )
     return [ExpenseDay(d, Decimal(e), int(n)) for d, e, n in await session.execute(stmt)]
+
+
+async def expenses_by_category(
+    session: AsyncSession, user_id: uuid.UUID, first: date, last: date
+) -> dict[str, Decimal]:
+    stmt = (
+        select(ExpenseRecord.category, func.sum(ExpenseRecord.amount))
+        .where(ExpenseRecord.user_id == user_id, ExpenseRecord.occurred_on.between(first, last))
+        .group_by(ExpenseRecord.category)
+    )
+    return {c: Decimal(x) for c, x in await session.execute(stmt)}
+
+
+async def session_income_flags(
+    session: AsyncSession, user_id: uuid.UUID, start: datetime, end: datetime
+) -> list[SessionFlag]:
+    """Sessions that start in [start, end), each with whether any income is linked to it."""
+    linked = (
+        select(IncomeRecord.id)
+        .where(IncomeRecord.user_id == user_id, IncomeRecord.work_session_id == WorkSession.id)
+        .exists()
+    )
+    stmt = select(WorkSession.id, WorkSession.started_at, WorkSession.ended_at, linked).where(
+        WorkSession.user_id == user_id, WorkSession.started_at >= start, WorkSession.started_at < end
+    )
+    return [SessionFlag(i, s, e, bool(p)) for i, s, e, p in await session.execute(stmt)]
 
 
 async def session_spans(

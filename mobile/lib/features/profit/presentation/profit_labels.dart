@@ -35,10 +35,12 @@ String expenseCategoryLabel(AppLocalizations l10n, ExpenseCategory category) =>
     };
 
 /// `18:00 – 22:30` (and the end date when the session crossed midnight).
-String sessionTimeRange(AppLocalizations l10n, WorkSession session) {
+String sessionTimeRange(AppLocalizations l10n, WorkSession session) =>
+    timeRangeLabel(l10n, session.startedAt, session.endedAt);
+
+/// [sessionTimeRange] of local [start] and [end].
+String timeRangeLabel(AppLocalizations l10n, DateTime start, DateTime end) {
   final locale = l10n.localeName;
-  final start = session.startedAt;
-  final end = session.endedAt;
   final sameDay =
       start.year == end.year &&
       start.month == end.month &&

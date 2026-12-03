@@ -58,6 +58,7 @@ AUTHENTICATED = {
     ("GET", "/profit/trends"),
     ("GET", "/profit/patterns"),
     ("GET", "/profit/heatmap"),
+    ("GET", "/profit/weekly-change"),
     ("GET", "/shift-scenarios"),
     ("POST", "/shift-scenarios"),
     ("POST", "/shift-scenarios/compare"),

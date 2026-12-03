@@ -101,8 +101,13 @@ def _round(value: Decimal) -> Decimal:
     return value.quantize(_CENT, rounding=ROUND_HALF_UP)
 
 
+def exact_hours(t: Totals) -> Decimal:
+    """Working hours before rounding: session lengths plus the hours of unlinked income."""
+    return Decimal(t.session_microseconds) / _MICROSECONDS_PER_HOUR + t.unlinked_hours
+
+
 def compute_metrics(t: Totals) -> Metrics:
-    hours = Decimal(t.session_microseconds) / _MICROSECONDS_PER_HOUR + t.unlinked_hours
+    hours = exact_hours(t)
     net = t.revenue - t.expenses
     if hours > 0:
         per_hour, net_per_hour, reason = _round(t.revenue / hours), _round(net / hours), None

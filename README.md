@@ -46,7 +46,7 @@ their work falls into, whether earnings are trending up or down, and what a plan
 |---|---|---|
 | **record work with little effort** | Start/stop shift timer on Home: stopping fills in the work session, then opens the income form linked to it (skippable). Income, expense and session forms; a daily net-profit goal with a progress ring. **Works without signal**: new records wait on the phone ("รอส่ง N รายการ") and are sent in order when the connection is back; a resend after a lost response never creates a duplicate. An **Android home-screen widget** starts the timer without opening the app, shows the running time, and opens the save flow or the income form. | — |
 | **understand their own work** | TrueProfit: real net profit after fuel and wear, profit per hour, day/week/month totals. **My vehicle**: the real cost of one km from the rider's own fills (amount, litres, odometer) plus depreciation, as one line to use when taking a job: "jobs below ฿X/km do not cover the vehicle". | K-Means **work patterns** (when, how long), shown only when they pass 3 statistical gates. Cost per km measured only from 4 fills and 200 km; before that the profile values are used and labelled so. |
-| **analyze their income** | A **profit heat map** of net profit per hour by weekday × 2-hour slot, with the 3 best slots; a weekly trend chart. | Heat map from work sessions; moving average + linear trend, shown only when the slope is significant (p < 0.05). |
+| **analyze their income** | A **profit heat map** of net profit per hour by weekday × 2-hour slot, with the 3 best slots; a weekly trend chart. **Why profit changed**: a week against the week before (a running week against the same days), split into money per reason: hours worked, revenue per hour and each expense category, with a warning for sessions without income and income without hours. | Heat map from work sessions; moving average + linear trend, shown only when the slope is significant (p < 0.05). The weekly split is exact arithmetic: the lines add up to the change. |
 | **decide better** | **Shift Simulator**: plan shifts as scenarios and compare estimated revenue, cost and profit before going out. | Deterministic formulas, or "from my history": the rider's own past sessions (P25–P75 range). |
 
 What the app shows follows a few rules:
@@ -141,6 +141,16 @@ sessions with income in the last 90 days. The colour scale is one hue in 5 steps
 lightness and contrast in both themes; a loss or a thin cell also carries a symbol, so colour is never the
 only cue. Method: [`backend/app/modules/profit/heatmap.py`](backend/app/modules/profit/heatmap.py).
 
+The weekly change ("เทียบกับสัปดาห์ก่อน", week view of TrueProfit) answers "why did my profit change". The
+revenue change is split into hours and revenue per hour with the averages of both weeks
+(hours effect = ΔH × (r₀ + r₁) / 2, rate effect = Δr × (H₀ + H₁) / 2), so nothing is left over; each
+expense category is its own line. It uses revenue per hour, not profit per hour, because expenses already
+have their own lines. A week still running is compared up to today with the same days of the week before.
+A week with income but no hours gets one revenue line, and a week with no records is not explained. The
+card lists work sessions without income (one tap opens the income form linked to the session) and income
+without hours, since both make the split wrong. Method:
+[`backend/app/modules/profit/weekly_change.py`](backend/app/modules/profit/weekly_change.py).
+
 ## What I chose not to build
 
 The delivery platforms already handle orders, routing and preparation times. RiderOS only does what they do
@@ -204,8 +214,8 @@ All settings are environment variables. [`.env.example`](.env.example) lists the
 
 | Suite | Tests | Gate |
 |---|---|---|
-| Backend (pytest, real PostgreSQL + Valkey) | 450 | coverage of `app/modules` + `app/core`: **98.84%** (gate 96%) |
-| Mobile (unit + widget) | 553 | coverage of `lib/` without generated code: **97.20%** (gate 94.7%) |
+| Backend (pytest, real PostgreSQL + Valkey) | 474 | coverage of `app/modules` + `app/core`: **99.01%** (gate 96%) |
+| Mobile (unit + widget) | 570 | coverage of `lib/` without generated code: **97.32%** (gate 94.7%) |
 | Android widget (Kotlin, JUnit on the JVM) | 7 | timer text shared with the app, `Chronometer` base (not in CI) |
 | E2E (`flutter drive` on the emulator) | 1 journey | checks 17 database values through SQL, then deletes the test account |
 
