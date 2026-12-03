@@ -1,5 +1,7 @@
 # Testing — RiderOS AI (Phase 6 · P6c)
 
+> **อัปเดต 2026-12-03:** เพิ่มขั้น JUnit ของ Kotlin ใน Android home-screen widget (`docs/HANDOFF.md` §4.24) สคริปต์เป็น 9 ขั้น · ไม่อยู่ใน CI เพราะ Job มือถือไม่ได้ Build Gradle
+>
 > **อัปเดต 2026-11-19:** ชุด ML (`ml/`) และ CV (`cv_service/`) ถูกลบพร้อม RoadContext (`docs/HANDOFF.md` §4.21) สคริปต์เหลือ Backend + Mobile (8 ขั้น)
 >
 > **อัปเดต 2026-11-18:** Test ของ Pickup ถูกลบไปพร้อมฟีเจอร์ (`docs/HANDOFF.md` §4.20) ตัวเลขด้านล่างที่เป็นของ Phase เก่ายังนับ Pickup อยู่
@@ -34,6 +36,7 @@ cd "C:\dev\RiderOS AI"
 | mobile | `dart format --output=none --set-exit-if-changed lib test integration_test test_driver` | ไม่มีไฟล์ที่ต้องจัดรูปแบบ |
 | mobile | `flutter test --coverage` | ทุก Test ผ่าน |
 | mobile | Coverage gate (คำนวณจาก `coverage/lcov.info`) | Line coverage ของ `lib/` ≥ 94.7% |
+| mobile | `android\gradlew.bat :app:testDebugUnitTest` (Kotlin ของ Widget, JUnit บน JVM) | ทุก Test ผ่าน · ทิ้ง Gradle daemon ไว้ ~1–2 GB → `.\gradlew.bat --stop` |
 | e2e (`-E2E`) | `flutter drive … app_journey_test.dart -d emulator-5554` | Journey + SQL checks ผ่าน |
 
 ### 1.2 Coverage gate
@@ -46,15 +49,17 @@ cd "C:\dev\RiderOS AI"
 - ไม่รวม Generated code (json_serializable, freezed, gen-l10n) เพราะไม่ได้เขียนเอง
 - ขึ้น Gate ได้เมื่อ Coverage สูงขึ้น · ห้ามลด Gate เพื่อให้ผ่าน
 
-### 1.3 ผลล่าสุด (2026-11-19, Windows 11 · Docker Desktop จำกัด WSL 4 GB ด้วย `.wslconfig` · Branch `feat/offline-queue` จาก `b989cd4`)
+### 1.3 ผลล่าสุด (2026-12-03, Windows 11 · Docker Desktop จำกัด WSL 4 GB ด้วย `.wslconfig` · Branch `feat/home-widget` จาก `c41b263`)
 
 | ชุด | ผล | เวลา |
 |---|---|---|
 | Backend | ruff สะอาด (91 ไฟล์) · **402 passed** · Coverage 98.76% (Gate 96%) | ~110 s |
-| Mobile | `flutter analyze` No issues · `dart format` 172 ไฟล์ไม่เปลี่ยน · **491 passed** · Coverage 97.08% (6,618/6,817, Gate 94.7%) | ~95 s |
-| รวม | **REGRESSION PASSED: 8 step(s)** · 893 Tests | ~4 นาที |
+| Mobile | `flutter analyze` No issues · `dart format` 178 ไฟล์ไม่เปลี่ยน · **523 passed** · Coverage 97.11% (6,716/6,916, Gate 94.7%) | ~120 s |
+| Android widget (Kotlin) | `gradlew :app:testDebugUnitTest` · **7 passed** (JUnit บน JVM · ไม่อยู่ใน CI) | ~63 s |
+| รวม | **REGRESSION PASSED: 9 step(s)** · 932 Tests | ~5 นาที |
 
-- Test ลดลงเพราะเอา RoadContext ออก และไม่มีชุด ML/CV แล้ว (HANDOFF §4.21)
+- Mobile +32 และชุด Kotlin ใหม่จาก Android home-screen widget (HANDOFF §4.24)
+- รอบก่อน (2026-11-19, Branch `feat/offline-queue`): Backend 402 · Mobile 491 (Coverage 97.08%, 6,618/6,817) · 8 ขั้น ~4 นาที · Test ลดลงจากรอบก่อนนั้นเพราะเอา RoadContext ออก และไม่มีชุด ML/CV แล้ว (HANDOFF §4.21)
 - รอบก่อน (2026-11-18, Branch `feat/timer-income-chain`): Backend 463 · ML 134 · CV 38 · Mobile 526 (Coverage 96.86%, 7,339/7,577) · 14 ขั้น ~8 นาที · Mobile +4 จากตัวจับเวลา → ฟอร์มรายได้ (HANDOFF §4.20 PR 2)
 - รอบก่อน (2026-11-18, Branch `chore/remove-pickup`): Backend 463 · ML 134 · CV 38 · Mobile 522 (Coverage 96.86%, 7,321/7,558) · ~8.5 นาที · Test ลดลงจากรอบก่อนนั้นเพราะเอา Pickup ออก (Backend 523 → 463, Mobile 591 → 522)
 - รอบก่อน (2026-11-18, Branch `feat/profit-heatmap`): Backend 523 · ML 134 · CV 38 · Mobile 591 (Coverage 97.09%) · ~8 นาที

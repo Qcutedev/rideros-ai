@@ -2,4 +2,13 @@
 <resources>
     <!-- Window colour before Flutter draws: the first colour of the brand intro (AppColors.darkBackground). -->
     <color name="splash_background">#0D100E</color>
+
+    <!-- Home-screen widget: always the dark Lime Obsidian palette (lib/app/theme/tokens.dart). -->
+    <color name="widget_surface">#171D19</color>
+    <color name="widget_surface_high">#29312C</color>
+    <color name="widget_border">#29312C</color>
+    <color name="widget_text">#EEF1EA</color>
+    <color name="widget_text_secondary">#A3ADA5</color>
+    <color name="widget_lime">#D5FF83</color>
+    <color name="widget_on_lime">#151A17</color>
 </resources>

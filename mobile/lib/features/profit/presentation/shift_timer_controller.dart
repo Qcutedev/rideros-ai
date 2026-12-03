@@ -49,6 +49,22 @@ class ShiftTimerController extends AsyncNotifier<ShiftTimerState> {
   /// Throws the timer away, or clears it after its work session was saved.
   Future<void> reset() => _set(const TimerIdle());
 
+  /// Reads the stored timer again, since the home-screen widget may have started
+  /// or stopped it while the app was in the background. Returns the result.
+  Future<ShiftTimerState> reload() async {
+    final current = await future;
+    final userId = ref.read(_userIdProvider);
+    if (userId == null) return current;
+    final ShiftTimerState stored;
+    try {
+      stored = await ref.read(shiftTimerStoreProvider).read(userId);
+    } on Object {
+      return current;
+    }
+    if (ref.mounted && stored != state.value) state = AsyncData(stored);
+    return stored;
+  }
+
   Future<void> _set(ShiftTimerState next) async {
     state = AsyncData(next);
     final userId = ref.read(_userIdProvider);

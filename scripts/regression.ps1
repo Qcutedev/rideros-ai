@@ -7,7 +7,8 @@
 
     backend  ruff check, ruff format --check, pytest + coverage gate (app/modules + app/core)
     mobile   flutter analyze, dart format check, flutter test --coverage + coverage gate on lib/
-             (generated *.g.dart / *.freezed.dart and lib/l10n excluded)
+             (generated *.g.dart / *.freezed.dart and lib/l10n excluded), then the JVM tests of the
+             Android home-screen widget's Kotlin (gradlew :app:testDebugUnitTest; not in CI)
     e2e      (only with -E2E) flutter drive journey on emulator-5554 with SQL checks
 
   Coverage gates are "measured value at the end of P6b minus 2 points" (HANDOFF 4.13, decision 8):
@@ -164,6 +165,9 @@ try {
             Write-Host "mobile lib/ coverage: $pct% ($hit/$found lines), gate $MobileCoverageGate%"
             Add-Result 'mobile' 'coverage gate' $ok 0 "$pct% ($hit/$found) vs gate $MobileCoverageGate%"
         }
+        # Pure Kotlin of the home-screen widget (timer text, Chronometer base). The Gradle daemon it
+        # leaves holds ~1-2 GB: stop it with .\gradlew.bat --stop before another heavy run.
+        Invoke-Step 'mobile' 'gradlew testDebugUnitTest (widget)' (Join-Path $mobile 'android') { .\gradlew.bat :app:testDebugUnitTest --console=plain } | Out-Null
     }
 
     # --- e2e (opt-in) -----------------------------------------------------------------------------

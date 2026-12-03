@@ -30,6 +30,7 @@ import '../features/shifts/presentation/shift_form_screen.dart';
 import '../features/shifts/presentation/shifts_screen.dart';
 import '../features/shifts/presentation/work_session_picker_screen.dart';
 import 'app_shell.dart';
+import 'early_links.dart';
 import 'routes.dart';
 
 export 'routes.dart';
@@ -73,13 +74,28 @@ Uri? resetLinkLocation(Uri uri) {
   );
 }
 
-/// Top-level redirect: maps the reset link, keeps it while the session is
-/// being restored (the guard shows splash meanwhile), then applies the guard.
+/// A link from the Android home-screen widget (`rideros://widget/<action>`,
+/// `widget/WidgetLinks.kt`) as Home with that action, or null for any other
+/// URI. `stop` comes after MainActivity has stopped the timer at the tap, so it
+/// opens the same save flow as `save-timer`. Anything else just opens Home.
+Uri? widgetLinkLocation(Uri uri) {
+  if (uri.scheme != 'rideros' || uri.host != 'widget') return null;
+  final action = switch (uri.path) {
+    '/income' => WidgetAction.income,
+    '/stop' || '/save-timer' => WidgetAction.saveTimer,
+    _ => null,
+  };
+  return Uri.parse(action?.location ?? Routes.home);
+}
+
+/// Top-level redirect: maps the reset and widget links, keeps them while the
+/// session is being restored (the guard shows splash meanwhile), then applies
+/// the guard.
 class AppRedirect {
   Uri? _pendingLink;
 
   String? call(SessionState session, Uri uri) {
-    final link = resetLinkLocation(uri);
+    final link = resetLinkLocation(uri) ?? widgetLinkLocation(uri);
     final restoring =
         session is SessionRestoring || session is SessionRestoreFailed;
     if (restoring) {
@@ -165,7 +181,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: Routes.home,
-                builder: (context, state) => const HomeScreen(),
+                builder: (context, state) => HomeScreen(
+                  widgetAction: WidgetAction.parse(
+                    state.uri.queryParameters['widget'],
+                  ),
+                ),
               ),
             ],
           ),
@@ -228,6 +248,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     router.dispose();
     session.dispose();
   });
+  // A widget link that came before this router existed (see EarlyLinkCatcher);
+  // the redirect maps it like one from the platform.
+  final early = ref.read(earlyLinkCatcherProvider)?.takeAndDetach();
+  if (early != null) router.go(early.toString());
   return router;
 });
 

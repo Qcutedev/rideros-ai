@@ -14,6 +14,7 @@ import 'package:rideros_ai/features/profile/data/rider_profile_repository_impl.d
 import 'package:rideros_ai/features/profile/presentation/profile_providers.dart';
 import 'package:rideros_ai/features/profit/data/pending_record_store.dart';
 import 'package:rideros_ai/features/profit/data/profit_repositories_impl.dart';
+import 'package:rideros_ai/features/profit/data/shift_timer_store.dart';
 import 'package:rideros_ai/features/profit/domain/pending_record.dart';
 import 'package:rideros_ai/features/profit/domain/profit_records.dart';
 import 'package:rideros_ai/features/profit/presentation/pending_sync_controller.dart';
@@ -82,6 +83,7 @@ void main() {
         workSessionRepositoryProvider.overrideWithValue(fakes.sessions),
         pendingRecordStoreProvider.overrideWithValue(fakes.pendingStore),
         pendingRecordSenderProvider.overrideWithValue(fakes.sender),
+        shiftTimerStoreProvider.overrideWithValue(fakes.timer),
         clockProvider.overrideWithValue(testNow),
         uuidProvider.overrideWithValue(() => 'cid-${++ids}'),
       ],
@@ -364,12 +366,23 @@ void main() {
       },
     );
 
-    test('deleting the account drops its queue', () async {
+    test('deleting the account drops its queue and its timer', () async {
       final c = await withQueue([_queued('a')]);
       fakes.sender.error = const NetworkFailure();
+      fakes.timer.entries[testUser.id] = '2026-11-10T03:00:00.000Z|';
+      fakes.timer.entries['someone-else'] = '2026-11-10T03:00:00.000Z|';
       c.listen(deleteAccountProvider, (_, _) {});
       expect(await c.read(deleteAccountProvider.notifier).delete('pw'), isTrue);
       expect(fakes.pendingStore.entries, isEmpty);
+      expect(fakes.timer.entries.keys, ['someone-else']);
+    });
+
+    test('a timer that cannot be cleared does not fail the deletion', () async {
+      final c = await withQueue([_queued('a')]);
+      fakes.sender.error = const NetworkFailure();
+      fakes.timer.writeError = Exception('broken');
+      c.listen(deleteAccountProvider, (_, _) {});
+      expect(await c.read(deleteAccountProvider.notifier).delete('pw'), isTrue);
     });
 
     test('an unreadable store just means an empty queue', () async {

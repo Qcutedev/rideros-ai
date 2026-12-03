@@ -63,6 +63,30 @@ abstract final class Routes {
 
 enum RecordsTab { income, expenses, sessions }
 
+/// What a tap on the Android home-screen widget asks Home to open
+/// (`/home?widget=`, see `widgetLinkLocation` in `router.dart`).
+enum WidgetAction {
+  /// The income form over Home.
+  income('income'),
+
+  /// The save flow of a stopped timer (work session form, then income).
+  saveTimer('save-timer');
+
+  const WidgetAction(this.query);
+
+  final String query;
+
+  static WidgetAction? parse(String? query) {
+    for (final action in values) {
+      if (action.query == query) return action;
+    }
+    return null;
+  }
+
+  String get location =>
+      Uri(path: Routes.home, queryParameters: {'widget': query}).toString();
+}
+
 /// `?notice=` values the login screen turns into a banner.
 abstract final class LoginNotice {
   static const registered = 'registered';
